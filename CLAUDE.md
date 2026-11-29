@@ -1,6 +1,6 @@
 # CLAUDE.md — Projeto Orion
 
-Contexto do projeto para qualquer sessão de desenvolvimento. Atualizado em 28/11/2026.
+Contexto do projeto para qualquer sessão de desenvolvimento. Atualizado em 29/11/2026.
 
 ---
 
@@ -41,7 +41,8 @@ Fora da v1.0.0: aba de IA (decidido em 24/11), painel admin, compartilhamento, c
 | `diagramas/diagrama-de-fluxo.md` + `.drawio` + `.png` | Fluxo v2 (draw.io) |
 | `diagramas/diagrama-de-classes.md` + `.drawio` + `.png` | Domínio v2 (draw.io) |
 | `diagramas/modelo-de-dados.md` | ER em Mermaid, restrições, cascatas. Validado em 25/11 |
-| `aprendizados.md` | Diário de estudo de Java |
+| `diagramas/arquitetura-em-camadas.md` + `.drawio` | Caminho de uma requisição pelas camadas do back-end, com o caminho de erro (29/11) |
+| `aprendizados.md` | Diário de estudo de Java e Spring, organizado por tema, com a lista "Estudar mais" no topo |
 | `../prototipos/` | Protótipos navegáveis das 8 telas da v1.0.0 (HTML, CSS e JS), referência visual do front |
 
 ---
@@ -139,7 +140,7 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 
 ---
 
-## Status atual (25/11/2026 · S05 · Fase 2 — Back-end)
+## Status atual (29/11/2026 · S05 · Fase 2 — Back-end)
 
 ### Fase 1 concluída (S01–S04)
 - [x] Repositório, Acelera Hub, tech stack, documentação inicial
@@ -158,7 +159,9 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 - [x] Projeto Spring Boot 4.2 em `backend/` (25/11)
 - [x] PostgreSQL local (`orion` e `orion_test`), profiles e Flyway configurado (25/11). A primeira migration entra com a API de Atributos
 - [x] Protótipos navegáveis em `prototipos/` (27/11)
-- [ ] Swagger, erros globais e `/health` (em andamento)
+- [x] Swagger em `/api/v1/swagger-ui.html` com `OpenApiConfig` (29/11)
+- [x] Tratamento global de erros: `exception/TratadorGlobalDeErros` com 400, 404, 409 (+ `regra`) e 500 (+ log) em Problem Details, e as exceções `RecursoNaoEncontradoException` e `RegraNegocioException` (29/11)
+- [ ] `/health` (falta decidir: Actuator ou controller próprio). Depois: testar os erros no Swagger com um controller temporário e abrir o PR da branch `feat/s05-swagger-erros-health`
 - [ ] API de Atributos
 - [ ] CI no GitHub Actions e proteção da `main` (adiados por decisão do Kalebe)
 

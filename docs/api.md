@@ -29,6 +29,7 @@ Status: **validado em 25/11/2026**.
 | 401 | Sem token, ou token inválido ou vencido |
 | 404 | Não existe, ou pertence a outro usuário (RN01) |
 | 409 | Viola uma regra de negócio: nome duplicado, conflito de horário, concluir bloco que ainda não começou |
+| 500 | Erro inesperado no servidor. O `detail` é genérico, e o erro real fica só no log |
 
 ## Endpoints
 

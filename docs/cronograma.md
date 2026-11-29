@@ -77,12 +77,12 @@ Objetivo: API REST completa, segura, testada e publicada.
 
 ### S05 — 25/11 → 29/11 · Fundação (semana curta, começou adiantada)
 
-- Marcar o console com a tag `console-estudo` e remover `src/` antigo da `main`
-- Projeto Spring Boot (Maven, Java 21) com estrutura em camadas
-- PostgreSQL local (bancos `orion` e `orion_test`), profiles `dev` e `prod`, Flyway
-- CI no GitHub Actions: build e testes em todo push e PR
-- Proteção da `main` no GitHub (exige PR e CI verde)
-- Swagger (springdoc-openapi) e tratamento global de erros
+- Marcar o console com a tag `console-estudo` e remover `src/` antigo da `main` ✔️ (25/11)
+- Projeto Spring Boot (Maven, Java 21) com estrutura em camadas ✔️ (25/11)
+- PostgreSQL local (bancos `orion` e `orion_test`), profiles `dev` e `prod`, Flyway ✔️ (25/11)
+- CI no GitHub Actions: build e testes em todo push e PR (adiado por decisão do Kalebe)
+- Proteção da `main` no GitHub (exige PR e CI verde) (adiada, junto com o CI)
+- Swagger (springdoc-openapi) e tratamento global de erros ✔️ (29/11). Falta o `/health`
 - Entidades `Usuario` e `Atributo` com migration
 - CRUD de Atributo com testes (RF17–RF20)
 

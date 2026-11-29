@@ -1,6 +1,25 @@
 # Diário de Aprendizados — Projeto Orion
 
-## String.isBlank()
+Anotações de estudo para reler no dia a dia. Cada conceito tem uma explicação curta e um exemplo.
+
+## 🔁 Estudar mais
+
+- Tratamento de erros e exceções personalizadas
+
+## Índice
+
+1. [Java básico](#1-java-básico) — Strings, listas, lambda e laços
+2. [Java: classes, exceções e anotações](#2-java-classes-exceções-e-anotações)
+3. [Spring Boot e API REST](#3-spring-boot-e-api-rest) — camadas, Swagger, erros e `/health`
+4. [Ferramentas e hábitos](#4-ferramentas-e-hábitos) — ler erros do Maven e ler o `api.md`
+
+---
+
+## 1. Java básico
+
+*Aprendido no console de estudo (antes da S05).*
+
+### String.isBlank()
 Retorna `true` se a String for vazia ou só tiver espaços em branco.
 Diferente de `.isEmpty()`, que não considera espaços.
 
@@ -8,70 +27,17 @@ Diferente de `.isEmpty()`, que não considera espaços.
 if (nome.isBlank()) // "   " → true
 ```
 
----
-
-## throw new IllegalArgumentException
-Lança uma exceção quando um argumento passado é inválido.
-Usado para validar entradas de métodos.
-
-```java
-throw new IllegalArgumentException("Nome não pode ser vazio.");
-```
-
----
-
-## .equalsIgnoreCase()
-Compara duas Strings ignorando diferença entre maiúsculas e minúsculas.
+### .equalsIgnoreCase()
+Compara duas Strings ignorando a diferença entre maiúsculas e minúsculas.
 
 ```java
 "Java".equalsIgnoreCase("java") // → true
 ```
 
----
-
-## .size()
-Retorna o número de elementos de uma `List`.
-Equivalente ao `.length` de arrays.
-
-```java
-lista.size() // → int com total de elementos
-```
-
----
-
-## removeIf() com lambda
-Remove da lista todos os elementos que atendam a uma condição.
-
-```java
-this.habitos.removeIf(h -> h.getNome().equalsIgnoreCase(nome));
-```
-
----
-
-## .add()
-Adiciona um elemento ao final de uma `List`.
-
-```java
-this.habitos.add(novoHabito);
-```
-
----
-
-## for-each com objeto próprio
-Itera sobre uma lista de objetos de uma classe que você criou.
-
-```java
-for (Bloco bloco : semana.getListaBlocos()) {
-    // bloco = cada elemento da lista
-}
-```
-
----
-
-## StringBuilder + sb.append()
-Monta Strings de forma eficiente, especialmente dentro de loops.
-Mais performático do que concatenar com `+` repetidamente.
-Sempre finalizar com `.toString()` para converter de volta para String.
+### StringBuilder + sb.append()
+Monta Strings de forma eficiente, especialmente dentro de laços.
+É mais rápido do que concatenar com `+` repetidas vezes.
+Sempre termine com `.toString()` para voltar a ser String.
 
 ```java
 StringBuilder sb = new StringBuilder();
@@ -80,12 +46,28 @@ sb.append("Ação: " + bloco.getAcao() + "\n");
 return sb.toString();
 ```
 
----
+### .add() e .size()
+`.add()` coloca um elemento no fim de uma `List`. `.size()` devolve quantos elementos ela tem
+(equivale ao `.length` dos arrays).
 
-## Expressão Lambda ( e -> )
-O nome antes do `->` representa cada elemento da coleção sendo processada.
-É um atalho para escrever lógica inline sem criar um método separado.
-O nome pode ser qualquer coisa: `e`, `h`, `item`, `bloco` — só representa o elemento atual.
+```java
+this.habitos.add(novoHabito);
+lista.size(); // → int com o total de elementos
+```
+
+### for-each com objeto próprio
+Percorre uma lista de objetos de uma classe que você criou.
+
+```java
+for (Bloco bloco : semana.getListaBlocos()) {
+    // bloco = cada elemento da lista
+}
+```
+
+### Expressão lambda ( e -> )
+O nome antes do `->` representa cada elemento da coleção sendo processado.
+É um atalho para escrever uma lógica curta sem criar um método separado.
+O nome pode ser qualquer um (`e`, `h`, `item`, `bloco`): ele só representa o elemento atual.
 
 ```java
 lista.removeIf(item -> item.getNome().equals("x"));
@@ -93,25 +75,170 @@ lista.removeIf(item -> item.getNome().equals("x"));
 //          parâmetro         condição (corpo)
 ```
 
+### removeIf() com lambda
+Remove da lista todos os elementos que atendem a uma condição.
+
+```java
+this.habitos.removeIf(h -> h.getNome().equalsIgnoreCase(nome));
+```
+
 ---
 
-# S05 — Swagger, tratamento global de erros e /health
+## 2. Java: classes, exceções e anotações
 
-## OpenAPI e Swagger
-**OpenAPI** é um padrão (um JSON) que descreve uma API: quais rotas existem, o que cada uma recebe e o que devolve.
-**Swagger UI** é a página web que lê esse JSON e mostra a API de forma visual, com botão "Try it out" para testar.
-No Spring, quem gera o JSON sozinho, lendo os controllers, é a biblioteca **springdoc-openapi**.
+*S05 · 29/11/2026*
+
+### Método × construtor
+- **Construtor:** tem o **mesmo nome da classe** e **não tem tipo de retorno**. Roda no `new`.
+- **Método:** tem um **tipo de retorno** antes do nome (ou `void`).
+
+```java
+public RegraNegocioException(String regra, String mensagem) { ... } // construtor
+ProblemDetail tratarRegraNegocio(RegraNegocioException e) { ... }   // método (retorna ProblemDetail)
+```
+
+### Herança com extends e super(...)
+`extends` faz a classe ser filha de outra e herdar os campos e métodos dela.
+`super(...)` chama o construtor da classe mãe, passando o que ela precisa guardar.
+
+```java
+public class RecursoNaoEncontradoException extends RuntimeException {
+    public RecursoNaoEncontradoException(String mensagem) {
+        super(mensagem); // a mãe guarda a mensagem
+    }
+}
+
+e.getMessage(); // método herdado da mãe
+```
+
+Sem o `super(mensagem)`, o `getMessage()` devolveria `null`.
+
+### Declarar uma variável com o resultado de um método (método fábrica)
+Leia **da direita para a esquerda**: o lado direito cria o objeto, e o `=` guarda na variável.
+
+```java
+ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+└── tipo ──┘ └ nome ┘   └─ classe ─┘ └──── método ───┘ └─ 1º argumento ─┘ └ 2º argumento ┘
+```
+
+- `forStatusAndDetail` é um **método estático** (chamado pela classe, sem `new`) que funciona como
+  uma "fábrica": recebe os dados e devolve o objeto pronto. É um nome só, sem ponto no meio.
+- Os **argumentos** vão entre parênteses, separados por vírgula, **na ordem** que o método espera.
+
+**Ponto × espaço:** o ponto acessa algo **dentro** de uma classe ou objeto (`ProblemDetail.forStatusAndDetail`).
+O espaço separa **tipo e nome** (`RegraNegocioException e`).
+
+### Exceção (Exception)
+Um objeto que interrompe o fluxo normal quando algo dá errado. Ela sobe pela pilha de chamadas
+(service → controller → Spring) até alguém tratá-la. Se ninguém tratar, o Spring devolve um erro 500 genérico.
+
+```java
+throw new RecursoNaoEncontradoException("Atributo não encontrado");
+throw new IllegalArgumentException("Nome não pode ser vazio."); // exceção do próprio Java
+```
+
+### Exceções checked × unchecked (Exception × RuntimeException)
+As exceções do Java formam uma árvore de herança. Essas classes vêm do próprio Java (`java.lang`, sem import).
+Ninguém decora a biblioteca padrão: aprende-se usando e consultando o Javadoc.
+
+```
+Throwable
+├── Error                  ← problema da JVM (falta de memória). Não se trata.
+└── Exception              ← checked: o compilador obriga a declarar "throws"
+    └── RuntimeException   ← unchecked: sobe livre, sem "throws"
+        ├── IllegalArgumentException
+        └── RegraNegocioException (nossa)
+```
+
+- **Checked:** todo método por onde ela passa precisa declarar `throws`.
+- **Unchecked:** não precisa. É o padrão do Spring.
+
+No Orion as exceções são unchecked porque quem trata é um lugar só, o tratador global.
+Os métodos do meio (service, controller) não precisam saber delas.
+
+### Exceção personalizada
+Uma classe própria que estende `RuntimeException`. Dá nome ao problema de negócio
+e pode carregar dados extras, como o ID da regra.
+
+```java
+public class RegraNegocioException extends RuntimeException {
+    private final String regra; // ex.: "RN09"
+    public RegraNegocioException(String regra, String mensagem) {
+        super(mensagem);
+        this.regra = regra;
+    }
+    public String getRegra() { return regra; }
+}
+```
+
+### De onde vêm as anotações (@Bean, @Configuration...)
+Anotações como `@Configuration` não são do Java: vêm de bibliotecas, que entram pelo `pom.xml`.
+Se aparecer `cannot find symbol` numa anotação:
+
+1. Confira o `import` (na maioria das vezes é isso).
+2. Se a biblioteca não estiver no projeto, adicione o `<dependency>` no `pom.xml`.
+
+Dá para criar uma anotação própria com `@interface`, mas é raro.
+
+### Anotação não abre chave
+A anotação é uma etiqueta colada em cima do método. Quem abre `{ }` é o método.
+
+```java
+@ExceptionHandler(Exception.class)                  // sem chave aqui
+ProblemDetail tratarErroInesperado(Exception e) {   // a chave abre aqui
+    ...
+}
+```
+
+### Import errado: classes com o mesmo nome
+Várias bibliotecas têm classes com o **mesmo nome** (ex.: `Logger` existe no SLF4J, no Logback e no Hibernate).
+Quem define qual classe é usada é o **pacote**, o caminho antes do nome.
+
+```java
+import org.slf4j.Logger;                                             // ✅ o que queremos
+import ch.qos.logback.classic.Logger;                                // ❌ outra biblioteca
+import org.hibernate.validator.internal.util.logging.LoggerFactory;  // ❌ interno do Hibernate
+```
+
+Quando o editor completar o import sozinho, confira o começo do caminho.
+Se tiver `internal`, desconfie: é código interno de outra biblioteca.
+
+---
+
+## 3. Spring Boot e API REST
+
+*S05 · 29/11/2026*
+
+### Arquitetura em camadas (Controller → Service → Repository)
+Cada camada tem uma responsabilidade e só conversa com a de baixo.
+Mapa completo em [`diagramas/arquitetura-em-camadas.md`](diagramas/arquitetura-em-camadas.md).
+
+| Camada | Cuida de | Não faz |
+|---|---|---|
+| Controller | HTTP: rota, status, validar o DTO (`@Valid`) | Regra de negócio |
+| Service | Regras (RN) e exceções | Nada de HTTP |
+| Repository | Falar com o banco | Regra de negócio |
+
+Os erros não seguem o caminho normal: a exceção "pula" direto para o tratador global,
+que devolve o JSON de erro ao cliente. O `@Valid` vai no **parâmetro do controller**, não no tratador.
+
+### OpenAPI e Swagger
+- **OpenAPI** é um padrão (um JSON) que descreve uma API: quais rotas existem, o que cada uma recebe e o que devolve.
+- **Swagger UI** é a página web que lê esse JSON e mostra a API de forma visual, com o botão "Try it out" para testar.
+- No Spring, quem gera o JSON sozinho, lendo os controllers, é a biblioteca **springdoc-openapi**.
 
 ```
 /api/v1/v3/api-docs      → o JSON (OpenAPI)
 /api/v1/swagger-ui.html  → a página visual (Swagger UI)
 ```
 
+> **Minha anotação:** o Swagger é um conjunto de ferramentas para projetar, construir, documentar e testar
+> APIs REST, baseado na especificação OpenAPI. Cria a documentação para o uso de uma API e aceita os formatos JSON e YAML.
+
 Por que usar: a documentação nasce do código, então nunca fica desatualizada. O front e o Postman se guiam por ela.
+O Swagger lista só **rotas** (métodos dos controllers). O tratador de erros não é rota, por isso não aparece lá sozinho.
 
----
-
-## Anotações do Swagger (@Tag, @Operation)
+### Anotações do Swagger (@Tag, @Operation)
 Enfeitam a documentação gerada. Não mudam o comportamento da API.
 
 ```java
@@ -119,82 +246,116 @@ Enfeitam a documentação gerada. Não mudam o comportamento da API.
 @Operation(summary = "Lista os atributos do usuário")
 ```
 
----
+### Códigos de status HTTP
+O número que diz ao cliente o que aconteceu, antes mesmo de ele ler o corpo.
 
-## Exceção (Exception)
-Um objeto que "interrompe" o fluxo normal quando algo dá errado. Ela sobe pela pilha de chamadas
-(service → controller → Spring) até alguém tratá-la com `catch`. Se ninguém tratar, o Spring devolve um erro 500 genérico.
+| Faixa | Significado | Exemplos no Orion | No código |
+|---|---|---|---|
+| 2xx | Sucesso | 200, 201, 204 | `OK`, `CREATED`, `NO_CONTENT` |
+| 4xx | Erro de quem chamou | 400 dados inválidos · 401 sem token · 404 não existe · 409 viola regra | `BAD_REQUEST`, `UNAUTHORIZED`, `NOT_FOUND`, `CONFLICT` |
+| 5xx | Erro do servidor | 500 bug não tratado | `INTERNAL_SERVER_ERROR` |
 
-```java
-throw new RecursoNaoEncontradoException("Atributo não encontrado");
-```
-
----
-
-## Exceção personalizada
-Uma classe própria que estende `RuntimeException`. Dá nome ao problema de negócio e pode carregar dados extras (como o ID da regra).
-
-```java
-public class RegraNegocioException extends RuntimeException {
-    private final String regra; // ex.: "RN21"
-    public RegraNegocioException(String regra, String mensagem) {
-        super(mensagem);
-        this.regra = regra;
-    }
-}
-```
-
----
-
-## Tratamento global de erros (@RestControllerAdvice + @ExceptionHandler)
-Em vez de colocar `try/catch` em cada controller, uma única classe "escuta" as exceções de todos os controllers
-e transforma cada tipo numa resposta HTTP padronizada.
-
-```java
-@RestControllerAdvice
-public class TratadorGlobalDeErros {
-    @ExceptionHandler(RecursoNaoEncontradoException.class)
-    ProblemDetail tratar(RecursoNaoEncontradoException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
-    }
-}
-```
-
-`@RestControllerAdvice` = "esta classe aconselha todos os controllers".
-`@ExceptionHandler(X.class)` = "este método trata a exceção X".
-
----
-
-## Problem Details (RFC 9457)
+### Problem Details (RFC 9457)
 Formato padrão de mercado para respostas de erro em JSON. O Spring já tem a classe `ProblemDetail`.
 O Orion acrescenta o campo `regra` (ver `api.md`).
 
 ```json
-{ "type": "about:blank", "title": "Conflito de horário", "status": 409,
-  "detail": "O bloco se sobrepõe a 'Estudar Java'.", "regra": "RN21" }
+{ "type": "about:blank", "title": "Regra de negócio violada", "status": 409,
+  "detail": "Já existe um atributo chamado 'Saúde'.", "regra": "RN09" }
 ```
 
 ```java
-problema.setProperty("regra", "RN21"); // campo extra
+problema.setTitle("Regra de negócio violada"); // título curto, sem ponto final
+problema.setProperty("regra", e.getRegra());   // campo extra
 ```
 
----
+### Tratamento global de erros (@RestControllerAdvice + @ExceptionHandler)
+Em vez de colocar `try/catch` em cada controller, uma única classe **intercepta** as exceções
+de todos os controllers e **traduz** cada tipo numa resposta HTTP padronizada.
 
-## Códigos de status HTTP
-O número que diz ao cliente o que aconteceu, antes mesmo de ler o corpo.
+- `@RestControllerAdvice` = "esta classe é o plantão de erros de todos os controllers" (a resposta vira JSON).
+- `@ExceptionHandler(X.class)` = "este método trata a exceção X". O Spring entrega a exceção no parâmetro `e`.
 
-| Faixa | Significado | Exemplos no Orion |
+No Orion (`exception/TratadorGlobalDeErros.java`):
+
+| Método | Exceção | Status |
 |---|---|---|
-| 2xx | Sucesso | 200 OK, 201 Created, 204 No Content |
-| 4xx | Erro de quem chamou | 400 dados inválidos, 401 sem token, 404 não existe, 409 viola regra |
-| 5xx | Erro do servidor | 500 bug não tratado |
+| `tratarRecursoNaoEncontrado` | `RecursoNaoEncontradoException` (nossa) | 404 |
+| `tratarRegraNegocio` | `RegraNegocioException` (nossa) | 409 + `regra` |
+| `tratarDadosInvalidos` | `MethodArgumentNotValidException` (do Spring, quando o `@Valid` falha) | 400 |
+| `tratarErroInesperado` | `Exception` (todo o resto) | 500 |
+
+O 401 não passa por aqui: quem barra é o filtro de segurança (S06).
+
+```java
+@ExceptionHandler(RecursoNaoEncontradoException.class)
+ProblemDetail tratarRecursoNaoEncontrado(RecursoNaoEncontradoException e) {
+    ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    problema.setTitle("Recurso não encontrado");
+    return problema;
+}
+```
+
+Recurso de **outro usuário** também responde 404, e não 403 (RN01): o 403 confirmaria que o recurso existe.
+
+### Erro 500 "pega-tudo": o mais específico vence
+`@ExceptionHandler(Exception.class)` pega qualquer exceção que não tenha um método próprio.
+O Spring sempre escolhe o handler **mais específico**: uma `RegraNegocioException` continua indo
+para o método dela (409), e só o que sobrar cai no `Exception` (500). Funciona como o `else` de um `if / else if`.
+
+No 500, o `detail` é **genérico**: a mensagem de um bug pode expor detalhes internos (SQL, classes).
+O erro de verdade vai para o **log**, que só o desenvolvedor vê.
+
+### Log (SLF4J)
+Registro do que acontece na aplicação, mostrado no terminal (e no painel do Railway em produção).
+O Spring já traz o SLF4J.
+
+```java
+private static final Logger log = LoggerFactory.getLogger(TratadorGlobalDeErros.class);
+
+log.error("Erro inesperado", e); // mensagem + a exceção completa, com arquivo e linha do erro
+```
+
+### Health check (/health) e Spring Boot Actuator
+Health check é uma rota que responde "estou vivo" (`{"status":"UP"}`). O Railway e o monitor de uptime
+a chamam de tempos em tempos para saber se a API caiu (RNF05). É uma rota pública, sem login.
+O **Spring Boot Actuator** é uma dependência que entrega o `/health` pronto, inclusive testando se o banco responde.
 
 ---
 
-## Health check (/health) e Spring Boot Actuator
-Health check é uma rota que responde "estou vivo" (`{"status":"UP"}`). O Railway e o monitor de uptime
-chamam ela de tempos em tempos para saber se a API caiu (RNF05).
-O **Spring Boot Actuator** é uma dependência que já entrega o `/health` pronto, inclusive testando se o banco responde.
-Ela não precisa de login (rota pública).
+## 4. Ferramentas e hábitos
 
-Swagger e um framework ferramenta cria doc para ass o uso de uma api, aceita o formato json e yamel, é um conjunto de ferramentas para projetar, construir, documentar e testar APIs RESTful baseado na especificação OpenAPI.
+*S05 · 29/11/2026*
+
+### Como ler um erro de compilação do Maven
+Procure as linhas `[ERROR]` que têm o caminho de um arquivo `.java`. O resto (Help, `-e`, `-X`) é rodapé e pode ser ignorado.
+
+```
+[ERROR] /C:/.../TratadorGlobalDeErros.java:[28,56] <identifier> expected
+        └──────── arquivo ────────────────┘ └linha,coluna┘ └─ o que o Java esperava ─┘
+```
+
+- `[28,56]` = linha 28, coluna 56 (no VS Code: `Ctrl+G` vai para a linha, e a barra de baixo mostra `Ln, Col`).
+- `<identifier> expected` = "esperava um nome aqui" (de variável, método ou classe).
+- `'(' expected` / `';' expected` = "esperava um parêntese / um ponto e vírgula aqui".
+
+**Um erro de digitação pode gerar vários erros em cascata.** Corrija sempre o **primeiro** e compile de novo:
+muitas vezes os outros somem junto.
+
+**Compilar não é o mesmo que estar certo:** trocar `NOT_FOUND` por `CONFLICT` compila, mas responde o status errado.
+Quem pega esse tipo de erro são os testes.
+
+**Compilar não reinicia a API:** para ver uma mudança no navegador, pare o `spring-boot:run` (Ctrl+C) e suba de novo.
+
+### Como ler o api.md e codar junto
+O `api.md` é o pedido do cliente, e o código é o prato. Antes de escrever uma classe,
+ache a linha do documento que ela atende e transforme cada linha numa decisão de código.
+
+| No api.md | No código |
+|---|---|
+| Campo `regra` no JSON de erro | Campo `regra` na `RegraNegocioException` |
+| 404: não existe ou é de outro usuário | `RecursoNaoEncontradoException` → 404 |
+| 409: viola regra de negócio | `RegraNegocioException` → 409 |
+
+Dica: abra o `api.md` lado a lado com o código (botão direito na aba → Split Right).
+As regras de negócio não precisam ser decoradas: procure pelo ID (`RN09`) em `regras-de-negocio.md`.
