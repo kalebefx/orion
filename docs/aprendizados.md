@@ -317,9 +317,17 @@ log.error("Erro inesperado", e); // mensagem + a exceção completa, com arquivo
 ```
 
 ### Health check (/health) e Spring Boot Actuator
-Health check é uma rota que responde "estou vivo" (`{"status":"UP"}`). O Railway e o monitor de uptime
-a chamam de tempos em tempos para saber se a API caiu (RNF05). É uma rota pública, sem login.
-O **Spring Boot Actuator** é uma dependência que entrega o `/health` pronto, inclusive testando se o banco responde.
+Pense na API como uma **loja**. O Railway e o "vigia" (monitor de uptime) batem na porta de tempos em tempos
+e perguntam **"tá vivo aí?"**, sem comprar nada. O `/health` é essa porta: uma rota que responde só
+"estou vivo" (`{"status":"UP"}`). Se não responder, ou responder `DOWN`, o vigia avisa que a API caiu (RNF05).
+É uma rota pública, sem login, feita para máquinas e não para o front, por isso não aparece no Swagger.
+
+Duas formas de fazer:
+
+| Forma | Como | Avisa se o banco cair? |
+|---|---|---|
+| **Spring Boot Actuator** ✅ (escolhida) | Kit oficial do Spring: só ligar no `pom.xml` e configurar no `application.yml` | Sim: responde `DOWN` |
+| Controller próprio | Escrever uma classe com `@GetMapping("/health")` | Não: responde `UP` mesmo com o banco fora |
 
 No Orion: 1 `<dependency>` no `pom.xml` (sem `<version>`, quem define é o `spring-boot-starter-parent`)
 e o prefixo `/actuator` removido no `application.yml`. Resposta:
@@ -343,6 +351,13 @@ management:          # coluna 1: bloco principal
 ```
 
 Um espaço a mais e a configuração vira filha de outro bloco, e o Spring a ignora sem avisar.
+
+### Testar o tratador de erros com um controller temporário
+O tratador não é rota, então não dá para chamá-lo direto. Para vê-lo funcionando, cria-se um controller
+**temporário** com uma rota que lança cada exceção (`GET /teste-erros/404` → `throw new RecursoNaoEncontradoException(...)`).
+As rotas aparecem no Swagger: **Try it out → Execute** e o JSON de erro aparece no *Response body*.
+No 500, a mensagem do bug **não** aparece para o cliente, só no log do terminal.
+Depois do teste, o controller é **apagado** e nunca entra num commit.
 
 ---
 
