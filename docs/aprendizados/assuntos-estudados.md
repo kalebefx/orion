@@ -1,0 +1,28 @@
+# Assuntos estudados
+
+Linha do tempo do que já foi estudado. Cada assunto aponta para o arquivo onde está a explicação.
+
+## Antes da S05 — console de estudo
+
+- Strings, listas, lambda e laços → [java-basico.md](java-basico.md)
+
+## S05 · 29/11/2026 — Swagger, tratamento global de erros e `/health`
+
+| Assunto | Em uma linha | Onde |
+|---|---|---|
+| Swagger (springdoc-openapi) | Ferramenta que gera a documentação das rotas a partir do código, usada pelo front e pelo Postman | [spring-boot.md](spring-boot.md#openapi-e-swagger) |
+| Arquitetura em camadas | Controller → Service → Repository, cada um com uma responsabilidade | [spring-boot.md](spring-boot.md#arquitetura-em-camadas) |
+| Exceções | Como o Java avisa que algo deu errado, e como criar as nossas | [java-excecoes.md](java-excecoes.md) |
+| Tratamento global de erros 🔁 | Uma classe que intercepta as exceções e devolve o erro em JSON | [spring-boot.md](spring-boot.md#tratamento-global-de-erros) |
+| Problem Details e status HTTP | O formato padrão do JSON de erro e o que cada número significa | [spring-boot.md](spring-boot.md#problem-details-rfc-9457) |
+| Log (SLF4J) | Onde o erro real aparece para o dev | [spring-boot.md](spring-boot.md#log-slf4j) |
+| `/health` com Actuator | A "porta" que diz se a API está viva | [spring-boot.md](spring-boot.md#health-check-health-e-actuator) |
+
+## S05 · 29/11/2026 — API de Atributos (em andamento)
+
+| Assunto | Em uma linha | Onde |
+|---|---|---|
+| Migration (Flyway) | Arquivo SQL versionado que cria as tabelas | [banco-de-dados.md](banco-de-dados.md#migration-flyway) |
+| Entidade JPA | Classe Java que espelha uma tabela | [spring-boot.md](spring-boot.md#entidade-jpa) |
+| Modificadores de acesso (`protected`) | Quem pode usar cada construtor ou método | [java-basico.md](java-basico.md#modificadores-de-acesso-public-protected-private) |
+| `Long` × `long`, `String` × `char`, `BigDecimal` | Escolher o tipo certo para cada campo | [java-basico.md](java-basico.md#tipos-primitivos-e-classes) |

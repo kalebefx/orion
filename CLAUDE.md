@@ -42,7 +42,7 @@ Fora da v1.0.0: aba de IA (decidido em 24/11), painel admin, compartilhamento, c
 | `diagramas/diagrama-de-classes.md` + `.drawio` + `.png` | Domínio v2 (draw.io) |
 | `diagramas/modelo-de-dados.md` | ER em Mermaid, restrições, cascatas. Validado em 25/11 |
 | `diagramas/arquitetura-em-camadas.md` + `.drawio` | Caminho de uma requisição pelas camadas do back-end, com o caminho de erro (29/11) |
-| `aprendizados.md` | Diário de estudo de Java e Spring, organizado por tema, com a lista "Estudar mais" no topo |
+| `aprendizados/` | Caderno de estudo, um arquivo por categoria (Java, Spring, banco, anotações, checklists, erros cometidos, mercado × aula, ferramentas). Começa pelo `README.md`, com a lista "Estudar mais" |
 | `../prototipos/` | Protótipos navegáveis das 8 telas da v1.0.0 (HTML, CSS e JS), referência visual do front |
 
 ---
