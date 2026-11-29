@@ -23,6 +23,7 @@ Decisões técnicas do Orion e o motivo de cada uma. Uma decisão nova ou uma tr
 | **PostgreSQL** | Banco relacional | Gratuito, robusto e muito usado em produção. Combina com JPA |
 | **Flyway** | Versionar o esquema do banco | Toda mudança de tabela vira uma migration revisável. Padrão de mercado |
 | **springdoc-openapi (Swagger)** | Documentação viva da API | Front e Postman sempre batem com o código |
+| **Spring Boot Actuator** | `GET /api/v1/health` para o Railway e o monitor de uptime (RNF05) | Padrão de mercado. Já confere se o banco responde antes de dizer `UP` |
 | **Lombok** (opcional) | Menos getters e setters | Usar com moderação. Records do Java para DTOs |
 | **JUnit 5 + Mockito** | Testes de unidade das regras | Garante que as regras continuam funcionando a cada mudança |
 | **Banco `orion_test`** | Testes de integração com PostgreSQL real | Testa o mesmo banco da produção, sem Docker. No CI, o GitHub Actions sobe um serviço PostgreSQL |
@@ -73,6 +74,7 @@ Decisões técnicas do Orion e o motivo de cada uma. Uma decisão nova ou uma tr
 | 2026-11-24 | Java 21 LTS como alvo | Java 25 LTS (suporte mais recente, mas menos testado nos serviços de hospedagem) |
 | 2026-11-24 | Aba de IA fora da v1.0.0 | Casca vazia |
 | 2026-11-25 | Sem Docker: PostgreSQL instalado localmente e banco `orion_test` para os testes de integração | Docker Compose + Testcontainers (mais uma ferramenta para aprender num prazo apertado) |
+| 2026-11-29 | Spring Boot Actuator para o `/health`, com o prefixo `/actuator` removido (`management.endpoints.web.base-path: /`) | Controller próprio (não percebe quando o banco cai) |
 | 2026-11-24 | Bloco com data em vez de entidade Semana | Classe Semana com data de início (trocar o início da semana bagunçava semanas antigas) |
 | 2026-11-24 | Diagramas de classes e de fluxo no draw.io | Mermaid |
 | 2026-11-24 | Monorepo com `backend/` e `frontend/` | Dois repositórios (mais trabalho para manter CI, versões e docs em sincronia) |

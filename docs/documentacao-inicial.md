@@ -126,7 +126,7 @@ Decisões e motivos em [Tech Stack](tech-stack.md).
 
 ## Status atual
 
-Data de referência: 28/11/2026. Sprint S05. Fase atual: Back-end. A engenharia terminou antes do previsto, e o cronograma foi antecipado em 2 semanas.
+Data de referência: 29/11/2026. Sprint S05. Fase atual: Back-end. A engenharia terminou antes do previsto, e o cronograma foi antecipado em 2 semanas.
 
 | Entrega | Situação |
 | --- | --- |
@@ -134,6 +134,8 @@ Data de referência: 28/11/2026. Sprint S05. Fase atual: Back-end. A engenharia 
 | Tech stack | Feito (S02). Revisada em 24/11 com versões, ferramentas e decisões |
 | Console em Java | Ensaio de aprendizado. Arquivado na tag `console-estudo` (25/11) |
 | Projeto Spring Boot | Criado em `backend/` (25/11), com PostgreSQL local, profiles e Flyway |
+| Swagger, tratamento global de erros e `/health` | Feito (29/11): Swagger em `/swagger-ui.html`, erros 400, 404, 409 e 500 em Problem Details e `/health` com o Actuator |
+| Diagrama de arquitetura em camadas | v1 no draw.io (29/11) |
 | Protótipos navegáveis (HTML, `prototipos/`) | Feito |
 | Requisitos | Versão 0.3, 51 RF com prioridade e sprint |
 | Diagrama de fluxo | v2 no draw.io (24/11) |
@@ -148,7 +150,7 @@ Data de referência: 28/11/2026. Sprint S05. Fase atual: Back-end. A engenharia 
 
 ## Próximo passo
 
-A engenharia está concluída, e o ambiente está pronto (JDK 21, PostgreSQL 17, Postman e VS Code com o Extension Pack for Java). A S05 começou em 25/11. O console já foi arquivado e o projeto Spring Boot está em `backend/`, testado contra o banco `orion_test`. Agora: Swagger, erros globais e `/health`, depois a API de Atributos. As contas no Railway e no Cloudflare ficam para a S09 e a S10.
+A engenharia está concluída, e o ambiente está pronto (JDK 21, PostgreSQL 17, Postman e VS Code com o Extension Pack for Java). A S05 começou em 25/11. O console já foi arquivado e o projeto Spring Boot está em `backend/`, testado contra o banco `orion_test`. O Swagger, o tratamento global de erros e o `/health` estão prontos (29/11). Agora: abrir o PR desse card, depois a API de Atributos. As contas no Railway e no Cloudflare ficam para a S09 e a S10.
 
 ## Histórico
 

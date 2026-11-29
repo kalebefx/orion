@@ -1,6 +1,6 @@
 # CLAUDE.md — Projeto Orion
 
-Contexto do projeto para qualquer sessão de desenvolvimento. Atualizado em 28/11/2026.
+Contexto do projeto para qualquer sessão de desenvolvimento. Atualizado em 29/11/2026.
 
 ---
 
@@ -41,7 +41,8 @@ Fora da v1.0.0: aba de IA (decidido em 24/11), painel admin, compartilhamento, c
 | `diagramas/diagrama-de-fluxo.md` + `.drawio` + `.png` | Fluxo v2 (draw.io) |
 | `diagramas/diagrama-de-classes.md` + `.drawio` + `.png` | Domínio v2 (draw.io) |
 | `diagramas/modelo-de-dados.md` | ER em Mermaid, restrições, cascatas. Validado em 25/11 |
-| `aprendizados.md` | Diário de estudo de Java |
+| `diagramas/arquitetura-em-camadas.md` + `.drawio` | Caminho de uma requisição pelas camadas do back-end, com o caminho de erro (29/11) |
+| `aprendizados.md` | Diário de estudo de Java e Spring, organizado por tema, com a lista "Estudar mais" no topo |
 | `../prototipos/` | Protótipos navegáveis das 8 telas da v1.0.0 (HTML, CSS e JS), referência visual do front |
 
 ---
@@ -139,7 +140,7 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 
 ---
 
-## Status atual (25/11/2026 · S05 · Fase 2 — Back-end)
+## Status atual (29/11/2026 · S05 · Fase 2 — Back-end)
 
 ### Fase 1 concluída (S01–S04)
 - [x] Repositório, Acelera Hub, tech stack, documentação inicial
@@ -158,7 +159,10 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 - [x] Projeto Spring Boot 4.2 em `backend/` (25/11)
 - [x] PostgreSQL local (`orion` e `orion_test`), profiles e Flyway configurado (25/11). A primeira migration entra com a API de Atributos
 - [x] Protótipos navegáveis em `prototipos/` (27/11)
-- [ ] Swagger, erros globais e `/health` (em andamento)
+- [x] Swagger em `/api/v1/swagger-ui.html` com `OpenApiConfig` (29/11)
+- [x] Tratamento global de erros: `exception/TratadorGlobalDeErros` com 400, 404, 409 (+ `regra`) e 500 (+ log) em Problem Details, e as exceções `RecursoNaoEncontradoException` e `RegraNegocioException` (29/11)
+- [x] `/api/v1/health` com o Spring Boot Actuator, sem o prefixo `/actuator` (29/11)
+- [ ] Testar os erros no Swagger com um controller temporário e abrir o PR da branch `feat/s05-swagger-erros-health`
 - [ ] API de Atributos
 - [ ] CI no GitHub Actions e proteção da `main` (adiados por decisão do Kalebe)
 
@@ -176,5 +180,6 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 | 24/11/2026 | Consistência = blocos concluídos ÷ blocos que já terminaram. Tempo feito × planejado. RF50 e RF51 |
 | 24/11/2026 | Diagramas de classes e de fluxo em draw.io (`.drawio` + PNG) |
 | 25/11/2026 | Sem Docker: PostgreSQL instalado no Windows e banco `orion_test` para testes de integração |
+| 29/11/2026 | Spring Boot Actuator para o `/health` (em vez de controller próprio), porque já confere o banco |
 | 25/11/2026 | Engenharia concluída antes. S05 começa em 25/11, sprints antecipadas em 2 semanas. Previsão da release em 22/02/2027, prazo final mantido em 08/03/2027 |
 | 27/11/2026 | Protótipos das telas feitos em HTML, CSS e JS (`prototipos/`) com o Claude Code e skills de UI/UX, no lugar do Figma |
