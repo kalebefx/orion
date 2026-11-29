@@ -1,0 +1,57 @@
+package com.kalebe.orion.exception;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import org.springframework.web.bind.MethodArgumentNotValidException;
+
+/**
+ * Converte as exceções lançadas pelos controllers e services em respostas
+ * no formato Problem Details (RFC 9457), como define o docs/api.md.
+ */
+@RestControllerAdvice
+public class TratadorGlobalDeErros {
+
+	private static final Logger log = LoggerFactory.getLogger(TratadorGlobalDeErros.class);
+
+	/**
+	 * Recurso inexistente ou de outro usuário (RN01): responde 404.
+	 */
+	@ExceptionHandler(RecursoNaoEncontradoException.class)
+	ProblemDetail tratarRecursoNaoEncontrado(RecursoNaoEncontradoException e) {
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+		problema.setTitle("Recurso não encontrado");
+		return problema;
+	}
+
+	@ExceptionHandler(RegraNegocioException.class)
+	ProblemDetail tratarRegraNegocio(RegraNegocioException e) {
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+		problema.setTitle("Regra de negócio violada");
+		problema.setProperty("regra", e.getRegra());
+		return problema;
+	}
+
+	/**
+	 * Campos inválidos no corpo da requisição (Bean Validation): responde 400.
+	 */
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	ProblemDetail tratarDadosInvalidos(MethodArgumentNotValidException e) {
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Dados inválidos.");
+		problema.setTitle("Dados inválidos");
+		return problema;
+	}
+
+	@ExceptionHandler(Exception.class)
+	ProblemDetail tratarErroInesperado(Exception e) {
+		log.error("Erro inesperado", e);
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
+				"Ocorreu um erro inesperado. Tente novamente mais tarde.");
+		problema.setTitle("Erro interno");
+		return problema;
+	}
+}
