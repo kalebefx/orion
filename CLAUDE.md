@@ -161,7 +161,8 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 - [x] Protótipos navegáveis em `prototipos/` (27/11)
 - [x] Swagger em `/api/v1/swagger-ui.html` com `OpenApiConfig` (29/11)
 - [x] Tratamento global de erros: `exception/TratadorGlobalDeErros` com 400, 404, 409 (+ `regra`) e 500 (+ log) em Problem Details, e as exceções `RecursoNaoEncontradoException` e `RegraNegocioException` (29/11)
-- [ ] `/health` (falta decidir: Actuator ou controller próprio). Depois: testar os erros no Swagger com um controller temporário e abrir o PR da branch `feat/s05-swagger-erros-health`
+- [x] `/api/v1/health` com o Spring Boot Actuator, sem o prefixo `/actuator` (29/11)
+- [ ] Testar os erros no Swagger com um controller temporário e abrir o PR da branch `feat/s05-swagger-erros-health`
 - [ ] API de Atributos
 - [ ] CI no GitHub Actions e proteção da `main` (adiados por decisão do Kalebe)
 
@@ -179,5 +180,6 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 | 24/11/2026 | Consistência = blocos concluídos ÷ blocos que já terminaram. Tempo feito × planejado. RF50 e RF51 |
 | 24/11/2026 | Diagramas de classes e de fluxo em draw.io (`.drawio` + PNG) |
 | 25/11/2026 | Sem Docker: PostgreSQL instalado no Windows e banco `orion_test` para testes de integração |
+| 29/11/2026 | Spring Boot Actuator para o `/health` (em vez de controller próprio), porque já confere o banco |
 | 25/11/2026 | Engenharia concluída antes. S05 começa em 25/11, sprints antecipadas em 2 semanas. Previsão da release em 22/02/2027, prazo final mantido em 08/03/2027 |
 | 27/11/2026 | Protótipos das telas feitos em HTML, CSS e JS (`prototipos/`) com o Claude Code e skills de UI/UX, no lugar do Figma |

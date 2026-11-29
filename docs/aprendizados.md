@@ -321,6 +321,29 @@ Health check é uma rota que responde "estou vivo" (`{"status":"UP"}`). O Railwa
 a chamam de tempos em tempos para saber se a API caiu (RNF05). É uma rota pública, sem login.
 O **Spring Boot Actuator** é uma dependência que entrega o `/health` pronto, inclusive testando se o banco responde.
 
+No Orion: 1 `<dependency>` no `pom.xml` (sem `<version>`, quem define é o `spring-boot-starter-parent`)
+e o prefixo `/actuator` removido no `application.yml`. Resposta:
+
+```json
+{"groups":["liveness","readiness"],"status":"UP"}
+```
+
+`liveness` ("o processo está vivo?") e `readiness` ("está pronto para receber requisições?") são verificações
+que plataformas de deploy usam. O que importa para o monitor é o `status`.
+
+### YAML: a indentação manda
+No `application.yml`, **a quantidade de espaços diz quem é filho de quem**. Sempre 2 espaços por nível, nunca Tab.
+Os blocos principais (`spring`, `server`, `springdoc`, `management`) começam na coluna 1.
+
+```yaml
+management:          # coluna 1: bloco principal
+  endpoints:         # 2 espaços: filho de management
+    web:
+      base-path: /
+```
+
+Um espaço a mais e a configuração vira filha de outro bloco, e o Spring a ignora sem avisar.
+
 ---
 
 ## 4. Ferramentas e hábitos

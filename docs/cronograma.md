@@ -82,7 +82,7 @@ Objetivo: API REST completa, segura, testada e publicada.
 - PostgreSQL local (bancos `orion` e `orion_test`), profiles `dev` e `prod`, Flyway ✔️ (25/11)
 - CI no GitHub Actions: build e testes em todo push e PR (adiado por decisão do Kalebe)
 - Proteção da `main` no GitHub (exige PR e CI verde) (adiada, junto com o CI)
-- Swagger (springdoc-openapi) e tratamento global de erros ✔️ (29/11). Falta o `/health`
+- Swagger (springdoc-openapi), tratamento global de erros e `/health` (Actuator) ✔️ (29/11)
 - Entidades `Usuario` e `Atributo` com migration
 - CRUD de Atributo com testes (RF17–RF20)
 
