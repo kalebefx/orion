@@ -27,11 +27,39 @@ Lembrete: anotação é uma etiqueta colada **em cima** de uma classe, campo ou 
 
 ## Validação (Bean Validation)
 
+| Anotação | Onde vai | O que faz | Exemplo no Orion |
+|---|---|---|---|
+| `@Valid` | No **parâmetro do controller** (nunca no tratador) | Dispara a validação do JSON recebido. Se falhar → `MethodArgumentNotValidException` → 400 | `AtributoController` (próximo passo) |
+| `@NotBlank` | No campo do DTO | Recusa vazio e só espaços | `AtributoRequest.nome` |
+| `@Size(max = 40)` | No campo do DTO | Limita o tamanho do texto | `AtributoRequest.nome` |
+| `@Pattern(regexp = "^#[0-9A-Fa-f]{6}$")` | No campo do DTO | O texto precisa casar com a regex. **Aceita `null`**, então serve para campo opcional | `AtributoRequest.cor` |
+| `@DecimalMin("0")` / `@DecimalMax("168")` | Em número (`BigDecimal`) do DTO | Valor mínimo e máximo. Também aceitam `null` | `AtributoRequest.metaHorasSemanais` |
+
+Toda anotação de validação aceita `message = "..."`: escreva em português, porque a mensagem chega ao front.
+
+## Camadas e Spring
+
+| Anotação | Onde vai | O que faz | Exemplo no Orion |
+|---|---|---|---|
+| `@Service` | Na classe | "Esta classe tem regras de negócio". O Spring cria e injeta onde for pedido | `AtributoService` |
+| `@Component` | Na classe | O mesmo, para classe que não é controller, service nem repository | `UsuarioDevSeed` |
+| `@Profile("dev")` | Na classe | Só cria a classe quando o profile `dev` está ativo | `UsuarioDevSeed` |
+| `@RequestBody` | No parâmetro do controller | Converte o JSON do corpo no DTO | `criar(@Valid @RequestBody AtributoRequest r)` |
+| `@RequestMapping("/atributos")` | Na classe do controller | Prefixo de todas as rotas da classe | `AtributoController` |
+| `@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping` | No método | Liga o método a um verbo HTTP (e a um caminho, se tiver) | `@DeleteMapping("/{id}")` |
+| `@PathVariable` | No parâmetro | Pega o pedaço `{id}` da URL | `excluir(@PathVariable Long id)` |
+| `@Transactional` | Na classe ou no método do service | Uma operação só no banco: tudo ou nada | `AtributoService` |
+| `@AssertTrue` | Num método `isAlgo()` do DTO | Valida uma regra que não tem anotação pronta: `false` → 400 | `AtributoRequest.isMetaEmPassosDeMeiaHora()` (RN11) |
+
+## Testes
+
 | Anotação | Onde vai | O que faz |
 |---|---|---|
-| `@Valid` | No **parâmetro do controller** (nunca no tratador) | Dispara a validação do JSON recebido. Se falhar → `MethodArgumentNotValidException` → 400 |
-| `@NotBlank` | No campo do DTO | Recusa vazio e só espaços |
-| `@Size(min = 1, max = 40)` | No campo do DTO | Limita o tamanho do texto (vem na API de Atributos) |
+| `@Test` | No método | "Isto é um teste" (JUnit 5) |
+| `@ExtendWith(MockitoExtension.class)` | Na classe | Liga o Mockito no teste de unidade |
+| `@Mock` / `@InjectMocks` | Nos campos | Cria o falso / cria a classe real recebendo os falsos |
+| `@WebMvcTest(X.class)` | Na classe | Sobe só a camada web do controller X, sem banco |
+| `@MockitoBean` | No campo | Troca um bean do Spring por um mock no `@WebMvcTest` |
 
 ## Configuração
 

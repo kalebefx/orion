@@ -125,3 +125,23 @@ Os argumentos vão entre parênteses, separados por vírgula, **na ordem** que o
 ### camelCase × snake_case
 - **Java:** camelCase → `senhaHash`, `metaHorasSemanais`.
 - **Banco:** snake_case → `senha_hash`, `meta_horas_semanais`.
+
+## record
+*S05 · 03/12/2026*
+
+Classe **imutável** escrita em uma linha, feita para carregar dados (Java 16+). É o formato dos DTOs.
+
+```java
+public record AtributoResponse(Long id, String nome) { }
+```
+
+O Java gera sozinho: o construtor com todos os campos, os "getters", o `equals`, o `hashCode` e o `toString`.
+
+| Classe comum | record |
+|---|---|
+| `atributo.getNome()` | `response.nome()` (sem o "get") |
+| Pode ter `setNome(...)` | Não tem setter: depois de criado, não muda |
+| Você escreve construtor e getters | O Java escreve |
+
+Pode ter métodos `static`, como o `AtributoResponse.de(atributo)`.
+**Entidade não pode ser record**, porque o JPA precisa do construtor vazio e de alterar os campos.

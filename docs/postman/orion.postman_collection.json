@@ -1,0 +1,111 @@
+{
+  "info": {
+    "name": "Orion API",
+    "description": "Coleção da API do Orion (docs/api.md). Importe no Postman: File > Import. A variável {{baseUrl}} aponta para a API local.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "atributoId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Atributos (S05)",
+      "item": [
+        {
+          "name": "Listar atributos (RF17)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/atributos" }
+        },
+        {
+          "name": "Criar atributo (RF18) → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guarda o id criado para as próximas requisições usarem {{atributoId}}.",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('atributoId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/atributos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Saúde\",\n  \"cor\": \"#2A9468\",\n  \"metaHorasSemanais\": 7.5\n}"
+            }
+          }
+        },
+        {
+          "name": "Criar sem cor: usa a paleta (RN10) → 201",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/atributos",
+            "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Inteligência\"\n}" }
+          }
+        },
+        {
+          "name": "Criar com nome duplicado (RN03) → 409",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/atributos",
+            "body": { "mode": "raw", "raw": "{\n  \"nome\": \"  saúde \"\n}" }
+          }
+        },
+        {
+          "name": "Criar com dados inválidos (RN09–RN11) → 400",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/atributos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"\",\n  \"cor\": \"verde\",\n  \"metaHorasSemanais\": 7.25\n}"
+            }
+          }
+        },
+        {
+          "name": "Detalhe do atributo (RF17)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/atributos/{{atributoId}}" }
+        },
+        {
+          "name": "Atributo inexistente (RN01) → 404",
+          "request": { "method": "GET", "url": "{{baseUrl}}/atributos/999999" }
+        },
+        {
+          "name": "Editar atributo (RF19, RF44)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/atributos/{{atributoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Saúde\",\n  \"cor\": \"#2A9468\",\n  \"metaHorasSemanais\": 10\n}"
+            }
+          }
+        },
+        {
+          "name": "Excluir atributo (RF20, RN12) → 204",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/atributos/{{atributoId}}" }
+        }
+      ]
+    }
+  ]
+}

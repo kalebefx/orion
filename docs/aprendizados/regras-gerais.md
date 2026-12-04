@@ -21,6 +21,22 @@ O que cada tipo de arquivo **sempre** precisa ter. Releia antes de começar um a
 - [ ] Copiar colunas, tamanhos e restrições do `docs/diagramas/modelo-de-dados.md`
 - [ ] Depois que rodou: **nunca editar nem renomear**. Mudança = migration nova
 
+## DTO
+- [ ] Fica em `dto/`, é um `record`
+- [ ] **Request:** sem `id`, com as anotações de validação de cada RN de formato, `message` em português
+- [ ] Campo opcional → **sem** `@NotBlank`/`@NotNull` (o `@Pattern`, o `@Size` e o `@DecimalMin` aceitam `null`)
+- [ ] **Response:** com `id`, sem dado sensível (nada de usuário ou senha), com `static ... de(Entidade e)`
+- [ ] Nomes dos campos iguais ao JSON do `api.md` (camelCase)
+
+## Repository
+- [ ] Interface em `repository/`, `extends JpaRepository<Entidade, Long>`
+- [ ] Toda busca de dado do usuário recebe o `Usuario` (RN01): `findByIdAndUsuario`, nunca só `findById`
+
+## Service
+- [ ] `@Service`, dependências `private final`, recebidas no construtor
+- [ ] Busca de um item pelo id → `orElseThrow(() -> new RecursoNaoEncontradoException(...))` → 404
+- [ ] Regra violada → `RegraNegocioException` com o RN → 409
+
 ## Método do tratador de erros
 - [ ] `@ExceptionHandler(AExcecao.class)` em cima
 - [ ] Parâmetro com o **mesmo tipo** da anotação: `(AExcecao e)` — tipo, espaço, nome

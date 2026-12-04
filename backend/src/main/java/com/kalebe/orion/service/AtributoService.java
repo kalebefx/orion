@@ -4,51 +4,84 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.kalebe.orion.domain.Atributo;
 import com.kalebe.orion.domain.Usuario;
 import com.kalebe.orion.exception.RecursoNaoEncontradoException;
+import com.kalebe.orion.exception.RegraNegocioException;
 import com.kalebe.orion.repository.AtributoRepository;
 
+/**
+ * Regras de negócio dos atributos (RN01, RN02, RN03, RN10, RN12).
+ * O formato dos campos (RN09, RN10, RN11) já chega validado pelo AtributoRequest.
+ */
 @Service
+@Transactional
 public class AtributoService {
+
+    /** RN10: paleta padrão dos atributos, a mesma dos protótipos (prototipos/atributos.html). */
+    static final List<String> PALETA = List.of(
+            "#2A9468", "#3D6DB3", "#D9822B", "#C2416F",
+            "#7B5CC4", "#1F8A9E", "#8A6D3B", "#5B6B7F");
+
     private final AtributoRepository atributoRepository;
 
     public AtributoService(AtributoRepository atributoRepository) {
         this.atributoRepository = atributoRepository;
     }
 
-    public Atributo adicionarAtributo(
-            Usuario usuario,
-            String nome,
-            String cor,
-            BigDecimal metaHorasSemanais) {
+    public Atributo adicionarAtributo(Usuario usuario, String nome, String cor, BigDecimal metaHorasSemanais) {
+        String nomeLimpo = limparNome(nome);
 
-        Atributo atributo = new Atributo(
-                usuario,
-                nome,
-                cor,
-                metaHorasSemanais);
+        if (atributoRepository.existsByUsuarioAndNomeIgnoreCase(usuario, nomeLimpo)) {
+            throw nomeDuplicado(nomeLimpo);
+        }
+
+        String corFinal = cor != null ? cor.toUpperCase() : proximaCorDaPaleta(usuario);
+
+        Atributo atributo = new Atributo(usuario, nomeLimpo, corFinal, metaHorasSemanais);
         return atributoRepository.save(atributo);
     }
 
     /** RN01: lista só os atributos do próprio usuário. */
+    @Transactional(readOnly = true)
     public List<Atributo> listarAtributos(Usuario usuario) {
-        return atributoRepository.findByUsuario(usuario);
+        return atributoRepository.findByUsuarioOrderByIdAsc(usuario);
     }
 
+    @Transactional(readOnly = true)
     public Atributo buscarAtributoPorId(Long id, Usuario usuario) {
         return buscarDoUsuario(id, usuario);
     }
 
     public Atributo editarAtributo(Long id, Usuario usuario, String nome, String cor, BigDecimal metaHorasSemanais) {
         Atributo atributo = buscarDoUsuario(id, usuario);
+        String nomeLimpo = limparNome(nome);
 
-        atributo.setNome(nome);
-        atributo.setCor(cor);
+        // RN03: pode manter o próprio nome, mas não pegar o de outro atributo.
+        if (atributoRepository.existsByUsuarioAndNomeIgnoreCaseAndIdNot(usuario, nomeLimpo, id)) {
+            throw nomeDuplicado(nomeLimpo);
+        }
+
+        atributo.setNome(nomeLimpo);
+        // RN10: na edição, sem cor informada, a cor atual é mantida.
+        if (cor != null) {
+            atributo.setCor(cor.toUpperCase());
+        }
         atributo.setMetaHorasSemanais(metaHorasSemanais);
 
-        return atributoRepository.save(atributo);
+        // Sem save(): dentro do @Transactional, o Hibernate grava sozinho o que mudou (dirty checking).
+        return atributo;
+    }
+
+    /**
+     * RN12: excluir é sempre permitido. Os vínculos com hábitos, hobbies e blocos
+     * são removidos pelo banco (ON DELETE CASCADE nas tabelas de ligação, S06–S08).
+     */
+    public void excluirAtributo(Long id, Usuario usuario) {
+        Atributo atributo = buscarDoUsuario(id, usuario);
+        atributoRepository.delete(atributo);
     }
 
     /**
@@ -58,5 +91,21 @@ public class AtributoService {
     private Atributo buscarDoUsuario(Long id, Usuario usuario) {
         return atributoRepository.findByIdAndUsuario(id, usuario)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Atributo não encontrado."));
+    }
+
+    /** RN02: remove os espaços do começo e do fim antes de salvar. */
+    private String limparNome(String nome) {
+        return nome.strip();
+    }
+
+    /** RN10: sem cor informada, usa a próxima cor da paleta (volta ao início depois da última). */
+    private String proximaCorDaPaleta(Usuario usuario) {
+        long quantidade = atributoRepository.countByUsuario(usuario);
+        return PALETA.get((int) (quantidade % PALETA.size()));
+    }
+
+    /** RN03: nome único por usuário, ignorando maiúsculas e minúsculas. */
+    private RegraNegocioException nomeDuplicado(String nome) {
+        return new RegraNegocioException("RN03", "Já existe um atributo chamado '" + nome + "'.");
     }
 }

@@ -6,15 +6,17 @@ Conforme o projeto avança, entram arquivos novos (ex.: `seguranca-jwt.md` na S0
 ## 🔁 Estudar mais
 
 - Tratamento de erros e exceções personalizadas
+- DTO: Request × Response e onde fica cada validação
+- Testes com Mockito (mock, `when`, `verify`) e `@WebMvcTest`
 
 ## Arquivos
 
 | Arquivo | O que tem |
 |---|---|
 | [assuntos-estudados.md](assuntos-estudados.md) | Linha do tempo: o que foi estudado em cada dia e sprint |
-| [java-basico.md](java-basico.md) | A linguagem: Strings, listas, lambda, construtor, herança, `protected`, `Long` × `long`, `BigDecimal` |
+| [java-basico.md](java-basico.md) | A linguagem: Strings, listas, lambda, construtor, herança, `protected`, `Long` × `long`, `BigDecimal`, `record` |
 | [java-excecoes.md](java-excecoes.md) | Exceções: o que são, checked × unchecked, exceção personalizada |
-| [spring-boot.md](spring-boot.md) | Conceitos do Spring: camadas, Swagger, tratamento de erros, log, `/health`, entidade, `application.yml` |
+| [spring-boot.md](spring-boot.md) | Conceitos do Spring: camadas, caminho da requisição, Swagger, tratamento de erros, log, `/health`, entidade, repository, service, DTO, `application.yml` |
 | [banco-de-dados.md](banco-de-dados.md) | PostgreSQL, SQL das tabelas e migrations do Flyway |
 | [anotacoes.md](anotacoes.md) | Tabela das anotações menos óbvias que já usamos (`@ManyToOne`, `@JdbcTypeCode`...) |
 | [regras-gerais.md](regras-gerais.md) | Checklists: o que toda entidade, migration e tratador precisam ter |

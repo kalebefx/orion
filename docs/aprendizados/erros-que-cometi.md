@@ -26,3 +26,10 @@ O que eu errei codando e a forma certa. Releia de vez em quando: os mesmos erros
 | Construtores invertidos | Com parâmetros `protected` e vazio `public` | Com parâmetros `public` e vazio `protected` | O service fica em outro pacote e precisa do construtor com parâmetros |
 | Construtor recebendo `id` | `Usuario(Long id, String nome, ...)` | `Usuario(String nome, ...)` | Quem gera o id é o banco |
 | `snake_case` no Java | `private String senha_hash;` | `private String senhaHash;` | Java usa camelCase; o Spring converte para o banco |
+
+## S05 · 01/12/2026
+
+| Erro | Errado | Certo | Por quê |
+|---|---|---|---|
+| Commit fora do padrão | `Finalizando feat atributo` | `feat(atributo): cria repository e service` | Conventional Commits (`processo.md`): o histórico vira changelog e mostra o que cada commit fez |
+| Service sem as RN de formato e de duplicado | Só cria e salva | Remover os espaços (RN02), conferir o duplicado antes de salvar (RN03), cor padrão (RN10) | Sem conferir antes, o índice único do banco barra com erro genérico em vez de um 409 com a `regra` |

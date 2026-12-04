@@ -26,3 +26,18 @@ Linha do tempo do que já foi estudado. Cada assunto aponta para o arquivo onde 
 | Entidade JPA | Classe Java que espelha uma tabela | [spring-boot.md](spring-boot.md#entidade-jpa) |
 | Modificadores de acesso (`protected`) | Quem pode usar cada construtor ou método | [java-basico.md](java-basico.md#modificadores-de-acesso-public-protected-private) |
 | `Long` × `long`, `String` × `char`, `BigDecimal` | Escolher o tipo certo para cada campo | [java-basico.md](java-basico.md#tipos-primitivos-e-classes) |
+
+## S05 · 01–03/12/2026 — API de Atributos (continuação)
+
+| Assunto | Em uma linha | Onde |
+|---|---|---|
+| O caminho de uma requisição | Controller → Service → Repository, e a volta em JSON | [spring-boot.md](spring-boot.md#o-caminho-de-uma-requisição) |
+| Repository e consulta pelo nome do método | O Spring monta o SQL a partir de `findByIdAndUsuario` | [spring-boot.md](spring-boot.md#repository-spring-data-jpa) |
+| Service e injeção de dependência | Regras no service. As dependências chegam pelo construtor | [spring-boot.md](spring-boot.md#service-e-injeção-de-dependência) |
+| Usuário de desenvolvimento | `CommandLineRunner` + `@Profile("dev")` até o JWT | [spring-boot.md](spring-boot.md#usuário-de-desenvolvimento-temporário-até-a-s06) |
+| DTO 🔁 | Formato do JSON de entrada (Request) e de saída (Response), separado da entidade | [spring-boot.md](spring-boot.md#dto-data-transfer-object) |
+| `record` | Classe imutável de uma linha, usada nos DTOs | [java-basico.md](java-basico.md#record) |
+| Bean Validation | Anotações que validam o DTO antes do controller e respondem 400 | [anotacoes.md](anotacoes.md#validação-bean-validation) |
+| Controller e `ResponseEntity` | Rotas, 201 com `Location`, 204 sem corpo | [spring-boot.md](spring-boot.md#controller) |
+| `@Transactional` e dirty checking | Tudo ou nada no banco. Alterou o objeto, o Hibernate grava | [spring-boot.md](spring-boot.md#transactional) |
+| Testes com Mockito e `@WebMvcTest` 🔁 | Testar regra e HTTP sem banco, usando objetos falsos | [spring-boot.md](spring-boot.md#testes-do-back-end) |
