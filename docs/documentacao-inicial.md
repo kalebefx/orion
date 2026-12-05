@@ -126,7 +126,7 @@ Decisões e motivos em [Tech Stack](tech-stack.md).
 
 ## Status atual
 
-Data de referência: 29/11/2026. Sprint S05. Fase atual: Back-end. A engenharia terminou antes do previsto, e o cronograma foi antecipado em 2 semanas.
+Data de referência: 05/12/2026. S05 concluída. Fase atual: Back-end. A engenharia terminou antes do previsto, e o cronograma foi antecipado em 2 semanas.
 
 | Entrega | Situação |
 | --- | --- |
@@ -135,6 +135,7 @@ Data de referência: 29/11/2026. Sprint S05. Fase atual: Back-end. A engenharia 
 | Console em Java | Ensaio de aprendizado. Arquivado na tag `console-estudo` (25/11) |
 | Projeto Spring Boot | Criado em `backend/` (25/11), com PostgreSQL local, profiles e Flyway |
 | Swagger, tratamento global de erros e `/health` | Feito (29/11): Swagger em `/swagger-ui.html`, erros 400, 404, 409 e 500 em Problem Details e `/health` com o Actuator |
+| API de Atributos | Feita (05/12): CRUD de `/atributos` (RF17–RF20) com testes das regras e coleção do Postman |
 | Diagrama de arquitetura em camadas | v1 no draw.io (29/11) |
 | Protótipos navegáveis (HTML, `prototipos/`) | Feito |
 | Requisitos | Versão 0.3, 51 RF com prioridade e sprint |
@@ -150,7 +151,7 @@ Data de referência: 29/11/2026. Sprint S05. Fase atual: Back-end. A engenharia 
 
 ## Próximo passo
 
-A engenharia está concluída, e o ambiente está pronto (JDK 21, PostgreSQL 17, Postman e VS Code com o Extension Pack for Java). A S05 começou em 25/11. O console já foi arquivado e o projeto Spring Boot está em `backend/`, testado contra o banco `orion_test`. O Swagger, o tratamento global de erros e o `/health` estão prontos (29/11). Agora: abrir o PR desse card, depois a API de Atributos. As contas no Railway e no Cloudflare ficam para a S09 e a S10.
+A engenharia está concluída, e o ambiente está pronto (JDK 21, PostgreSQL 17, Postman e VS Code com o Extension Pack for Java). A S05 começou em 25/11. O console já foi arquivado e o projeto Spring Boot está em `backend/`, testado contra o banco `orion_test`. A S05 foi concluída em 05/12, com 6 dias de atraso: Swagger, tratamento global de erros, `/health` e a API de Atributos estão na `main`. O CI e a proteção da `main` voltaram ao backlog. Agora: recalcular o cronograma e começar a S06 (JWT, isolamento por usuário e API de Hábitos). As contas no Railway e no Cloudflare ficam para a S09 e a S10.
 
 ## Histórico
 

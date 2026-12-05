@@ -1,6 +1,6 @@
 # CLAUDE.md — Projeto Orion
 
-Contexto do projeto para qualquer sessão de desenvolvimento. Atualizado em 29/11/2026.
+Contexto do projeto para qualquer sessão de desenvolvimento. Atualizado em 05/12/2026.
 
 ---
 
@@ -74,7 +74,7 @@ orion/
 ├── prototipos/              ← protótipos navegáveis das telas (HTML)
 ├── docs/                    ← ver tabela acima
 ├── frontend/                ← React (a partir da S10)
-└── .github/workflows/ci.yml ← CI (card da S05, ainda não criado)
+└── .github/workflows/ci.yml ← CI (adiado, ainda não criado)
 ```
 
 O console de estudo foi arquivado na tag `console-estudo` (25/11). Ele não é a base do produto e não deve ser corrigido.
@@ -140,7 +140,7 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 
 ---
 
-## Status atual (29/11/2026 · S05 · Fase 2 — Back-end)
+## Status atual (05/12/2026 · S05 concluída · Fase 2 — Back-end)
 
 ### Fase 1 concluída (S01–S04)
 - [x] Repositório, Acelera Hub, tech stack, documentação inicial
@@ -154,7 +154,7 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 - Contas no Railway (S09) e no Cloudflare (S10)
 - Proteção da `main` no GitHub (S05, junto com o CI)
 
-### S05 em andamento (25/11–29/11)
+### S05 concluída (25/11–05/12, com 6 dias de atraso pela semana de provas)
 - [x] Tag `console-estudo` e console removido da `main` (25/11)
 - [x] Projeto Spring Boot 4.2 em `backend/` (25/11)
 - [x] PostgreSQL local (`orion` e `orion_test`), profiles e Flyway configurado (25/11). A primeira migration entra com a API de Atributos
@@ -162,9 +162,13 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 - [x] Swagger em `/api/v1/swagger-ui.html` com `OpenApiConfig` (29/11)
 - [x] Tratamento global de erros: `exception/TratadorGlobalDeErros` com 400, 404, 409 (+ `regra`) e 500 (+ log) em Problem Details, e as exceções `RecursoNaoEncontradoException` e `RegraNegocioException` (29/11)
 - [x] `/api/v1/health` com o Spring Boot Actuator, sem o prefixo `/actuator` (29/11)
-- [ ] Testar os erros no Swagger com um controller temporário e abrir o PR da branch `feat/s05-swagger-erros-health`
-- [ ] API de Atributos
-- [ ] CI no GitHub Actions e proteção da `main` (adiados por decisão do Kalebe)
+- [x] Erros testados no Swagger com um controller temporário. PR #3 mergeado (29/11)
+- [x] API de Atributos: migration V1, entidades `Usuario` e `Atributo`, CRUD de `/atributos` (RF17–RF20) com RN01, RN02, RN03, RN09, RN10, RN11 e RN12, 28 testes e coleção do Postman em `docs/postman/`. Usuário de desenvolvimento temporário (`UsuarioDevSeed`, `UsuarioLogado`) até o JWT. PR #4 mergeado (05/12)
+- [ ] CI no GitHub Actions e proteção da `main`: adiados por decisão do Kalebe. O card voltou ao Product Backlog na review de 05/12
+
+### Próximo passo
+- Recalcular o cronograma: a S05 terminou em 05/12, e a S06 (30/11–06/12) ainda não começou. O prazo final (08/03/2027) não muda
+- S06: JWT, isolamento por usuário (remove o usuário de desenvolvimento) e API de Hábitos
 
 ---
 
