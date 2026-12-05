@@ -40,6 +40,16 @@ public class TratadorGlobalDeErros {
 		return problema;
 	}
 
+	/**
+	 * Token de uma conta que não existe mais: responde 401.
+	 */
+	@ExceptionHandler(NaoAutenticadoException.class)
+	ProblemDetail tratarNaoAutenticado(NaoAutenticadoException e) {
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+		problema.setTitle("Não autorizado");
+		return problema;
+	}
+
 	@ExceptionHandler(RegraNegocioException.class)
 	ProblemDetail tratarRegraNegocio(RegraNegocioException e) {
 		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());

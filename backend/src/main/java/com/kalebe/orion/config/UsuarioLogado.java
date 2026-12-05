@@ -1,16 +1,20 @@
 package com.kalebe.orion.config;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 
 import com.kalebe.orion.domain.Usuario;
+import com.kalebe.orion.exception.NaoAutenticadoException;
 import com.kalebe.orion.repository.UsuarioRepository;
 
 /**
- * TEMPORÁRIO (S05): diz aos controllers quem é o usuário da requisição.
- * Enquanto não existe login, é sempre o usuário de desenvolvimento (UsuarioDevSeed).
+ * Diz aos controllers quem é o usuário da requisição (RN01, RNF03).
  *
- * Na S06 o método atual() passa a ler o usuário do token JWT, e os controllers
- * não precisam mudar: é por isso que esta decisão fica isolada numa classe só.
+ * Quando o token passa pelo SecurityConfig, o Spring guarda os dados dele no
+ * SecurityContext. Aqui lemos o "sub" do token (o id do usuário, gravado no login)
+ * e buscamos o usuário no banco. Os controllers não mudaram: só esta classe sabe de onde vem o usuário.
  */
 @Component
 public class UsuarioLogado {
@@ -22,8 +26,12 @@ public class UsuarioLogado {
     }
 
     public Usuario atual() {
-        return usuarioRepository.findByEmailIgnoreCase(UsuarioDevSeed.EMAIL_DEV)
-                .orElseThrow(() -> new IllegalStateException(
-                        "Usuário de desenvolvimento não encontrado. Suba a API com o profile dev."));
+        Authentication autenticacao = SecurityContextHolder.getContext().getAuthentication();
+        if (!(autenticacao instanceof JwtAuthenticationToken token)) {
+            throw new NaoAutenticadoException();
+        }
+        Long id = Long.valueOf(token.getToken().getSubject());
+        // Token válido de uma conta que não existe mais: trata como não logado.
+        return usuarioRepository.findById(id).orElseThrow(NaoAutenticadoException::new);
     }
 }
