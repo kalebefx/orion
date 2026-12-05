@@ -75,16 +75,18 @@ Princípios do plano:
 
 Objetivo: API REST completa, segura, testada e publicada.
 
-### S05 — 25/11 → 29/11 · Fundação (semana curta, começou adiantada)
+### S05 — 25/11 → 29/11 · Fundação (semana curta, começou adiantada) · concluída em 05/12 ✔️
+
+Terminou com 6 dias de atraso (semana de provas). O CI e a proteção da `main` voltaram ao Product Backlog na review de 05/12.
 
 - Marcar o console com a tag `console-estudo` e remover `src/` antigo da `main` ✔️ (25/11)
 - Projeto Spring Boot (Maven, Java 21) com estrutura em camadas ✔️ (25/11)
 - PostgreSQL local (bancos `orion` e `orion_test`), profiles `dev` e `prod`, Flyway ✔️ (25/11)
-- CI no GitHub Actions: build e testes em todo push e PR (adiado por decisão do Kalebe)
+- CI no GitHub Actions: build e testes em todo push e PR (adiado por decisão do Kalebe; de volta ao Product Backlog)
 - Proteção da `main` no GitHub (exige PR e CI verde) (adiada, junto com o CI)
 - Swagger (springdoc-openapi), tratamento global de erros e `/health` (Actuator) ✔️ (29/11)
-- Entidades `Usuario` e `Atributo` com migration
-- CRUD de Atributo com testes (RF17–RF20)
+- Entidades `Usuario` e `Atributo` com migration ✔️ (29/11)
+- CRUD de Atributo com testes (RF17–RF20) ✔️ (05/12, PR #4)
 
 ### S06 — 30/11 → 06/12 · Autenticação
 
