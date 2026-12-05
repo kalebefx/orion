@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.kalebe.orion.domain.Caderno;
 import com.kalebe.orion.domain.Divisoria;
 import com.kalebe.orion.domain.Usuario;
+import com.kalebe.orion.exception.CredenciaisInvalidasException;
 import com.kalebe.orion.exception.RegraNegocioException;
 import com.kalebe.orion.repository.CadernoRepository;
 import com.kalebe.orion.repository.DivisoriaRepository;
@@ -25,12 +26,20 @@ public class AuthService {
     private final DivisoriaRepository divisoriaRepository;
     private final PasswordEncoder passwordEncoder;
 
+    /**
+     * Hash de uma senha qualquer, usado quando o e-mail não existe (ver login()).
+     * Assim o login demora o mesmo tempo com e-mail certo ou errado, e ninguém
+     * descobre quais e-mails têm conta medindo o tempo da resposta.
+     */
+    private final String hashFicticio;
+
     public AuthService(UsuarioRepository usuarioRepository, CadernoRepository cadernoRepository,
             DivisoriaRepository divisoriaRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
         this.cadernoRepository = cadernoRepository;
         this.divisoriaRepository = divisoriaRepository;
         this.passwordEncoder = passwordEncoder;
+        this.hashFicticio = passwordEncoder.encode("senha-ficticia-1");
     }
 
     /**
@@ -55,6 +64,24 @@ public class AuthService {
         Caderno caderno = cadernoRepository.save(new Caderno(usuario));
         divisoriaRepository.save(new Divisoria(caderno, Divisoria.NOME_PADRAO, 0));
 
+        return usuario;
+    }
+
+    /**
+     * RF02, RN06: confere e-mail e senha. Se qualquer um estiver errado, a resposta é
+     * a mesma ("E-mail ou senha inválidos."), para não revelar se o e-mail tem conta.
+     */
+    @Transactional(readOnly = true)
+    public Usuario autenticar(String email, String senha) {
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(normalizarEmail(email)).orElse(null);
+
+        // O BCrypt roda mesmo sem usuário (com o hash fictício), para o tempo de resposta ser igual.
+        String hash = usuario != null ? usuario.getSenhaHash() : hashFicticio;
+        boolean senhaConfere = passwordEncoder.matches(senha, hash);
+
+        if (usuario == null || !senhaConfere) {
+            throw new CredenciaisInvalidasException();
+        }
         return usuario;
     }
 

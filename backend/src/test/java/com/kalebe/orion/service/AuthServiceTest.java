@@ -21,6 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import com.kalebe.orion.domain.Caderno;
 import com.kalebe.orion.domain.Divisoria;
 import com.kalebe.orion.domain.Usuario;
+import com.kalebe.orion.exception.CredenciaisInvalidasException;
 import com.kalebe.orion.exception.RegraNegocioException;
 import com.kalebe.orion.repository.CadernoRepository;
 import com.kalebe.orion.repository.DivisoriaRepository;
@@ -107,5 +108,38 @@ class AuthServiceTest {
 
         verify(usuarioRepository, never()).save(any());
         verify(cadernoRepository, never()).save(any());
+    }
+
+    // ---------- Login (RF02, RN06) ----------
+
+    private Usuario usuarioComSenha(String senha) {
+        return new Usuario("Kalebe", "kalebe@orion.dev", passwordEncoder.encode(senha));
+    }
+
+    @Test
+    void deveAutenticarComEmailESenhaCertos_RN06() {
+        Usuario usuario = usuarioComSenha("senha1234");
+        when(usuarioRepository.findByEmailIgnoreCase("kalebe@orion.dev")).thenReturn(Optional.of(usuario));
+
+        assertThat(authService.autenticar(" Kalebe@Orion.dev ", "senha1234")).isSameAs(usuario);
+    }
+
+    @Test
+    void deveRecusarSenhaErradaComMensagemGenerica_RN06() {
+        when(usuarioRepository.findByEmailIgnoreCase("kalebe@orion.dev"))
+                .thenReturn(Optional.of(usuarioComSenha("senha1234")));
+
+        assertThatThrownBy(() -> authService.autenticar("kalebe@orion.dev", "senhaErrada9"))
+                .isInstanceOf(CredenciaisInvalidasException.class)
+                .hasMessage("E-mail ou senha inválidos.");
+    }
+
+    @Test
+    void deveRecusarEmailInexistenteComAMesmaMensagem_RN06() {
+        when(usuarioRepository.findByEmailIgnoreCase("ninguem@orion.dev")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> authService.autenticar("ninguem@orion.dev", "senha1234"))
+                .isInstanceOf(CredenciaisInvalidasException.class)
+                .hasMessage("E-mail ou senha inválidos.");
     }
 }

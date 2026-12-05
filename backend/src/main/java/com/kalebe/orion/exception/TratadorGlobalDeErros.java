@@ -30,6 +30,16 @@ public class TratadorGlobalDeErros {
 		return problema;
 	}
 
+	/**
+	 * Login errado: responde 401 com mensagem genérica (RN06).
+	 */
+	@ExceptionHandler(CredenciaisInvalidasException.class)
+	ProblemDetail tratarCredenciaisInvalidas(CredenciaisInvalidasException e) {
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+		problema.setTitle("Não autorizado");
+		return problema;
+	}
+
 	@ExceptionHandler(RegraNegocioException.class)
 	ProblemDetail tratarRegraNegocio(RegraNegocioException e) {
 		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());

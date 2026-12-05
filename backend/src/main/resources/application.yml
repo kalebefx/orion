@@ -25,4 +25,13 @@ springdoc:
 management:
   endpoints:
     web:
-      base-path: /        
+      base-path: /
+
+# Configurações do Orion
+orion:
+  jwt:
+    segredo: ${JWT_SECRET}   # chave do token: só em variável de ambiente (.env ou painel do Railway)
+    validade: 24h            # RN06
+  cors:
+    # Endereços do front que podem chamar a API. Em produção: CORS_ORIGENS com o domínio do Cloudflare.
+    origens: ${CORS_ORIGENS:http://localhost:5173,http://localhost:3000}        
