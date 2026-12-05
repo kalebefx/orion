@@ -23,7 +23,7 @@ Documento de entrada do projeto. Ele descreve o produto, a forma de trabalhar e 
 | [Diagrama de fluxo](diagramas/diagrama-de-fluxo.md) | Caminho do usuário autenticado pelas abas (draw.io) |
 | [Diagrama de classes](diagramas/diagrama-de-classes.md) | Modelo de domínio (draw.io) |
 | [Modelo de dados](diagramas/modelo-de-dados.md) | Tabelas, restrições e cascatas no PostgreSQL |
-| [Aprendizados](aprendizados.md) | Diário do que foi estudado |
+| [Aprendizados](aprendizados/README.md) | Caderno de estudo, um arquivo por categoria |
 
 ## Regra de engenharia
 

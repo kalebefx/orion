@@ -1,5 +1,7 @@
 package com.kalebe.orion.exception;
 
+import java.util.stream.Collectors;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -41,7 +43,12 @@ public class TratadorGlobalDeErros {
 	 */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	ProblemDetail tratarDadosInvalidos(MethodArgumentNotValidException e) {
-		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Dados inválidos.");
+		// Junta as mensagens das anotações do DTO (ex.: "O nome é obrigatório.") para o front mostrar.
+		String detalhe = e.getBindingResult().getAllErrors().stream()
+				.map(erro -> erro.getDefaultMessage())
+				.sorted()
+				.collect(Collectors.joining(" "));
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalhe);
 		problema.setTitle("Dados inválidos");
 		return problema;
 	}
