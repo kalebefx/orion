@@ -83,7 +83,7 @@ O console de estudo foi arquivado na tag `console-estudo` (25/11). Ele não é a
 
 ## Como rodar o back-end
 
-Pré-requisitos: PostgreSQL 17 rodando, bancos `orion` e `orion_test` criados e `backend/.env` preenchido a partir do `.env.example`. Use o JDK 21 (`JAVA_HOME` apontando para o Temurin 21).
+Pré-requisitos: PostgreSQL 17 rodando, bancos `orion` e `orion_test` criados e `backend/.env` preenchido a partir do `.env.example` (inclusive `JWT_SECRET`, com pelo menos 32 caracteres). Use o JDK 21 (`JAVA_HOME` apontando para o Temurin 21).
 
 ```powershell
 cd backend
@@ -91,7 +91,7 @@ cd backend
 .\mvnw.cmd spring-boot:run   # sobe a API em http://localhost:8080/api/v1 (profile dev)
 ```
 
-A segurança está liberada (`config/SecurityConfig`) até a S06, quando entra o JWT.
+Desde a S06, as rotas fora de `/auth/cadastro`, `/auth/login`, `/health` e do Swagger exigem `Authorization: Bearer <token>`. Para testar: cadastro → login → botão **Authorize** do Swagger com o token (ou a coleção do Postman, que guarda o token sozinha).
 
 ---
 
@@ -140,7 +140,7 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 
 ---
 
-## Status atual (05/12/2026 · S05 concluída · Fase 2 — Back-end)
+## Status atual (05/12/2026 · S06 em andamento · Fase 2 — Back-end)
 
 ### Fase 1 concluída (S01–S04)
 - [x] Repositório, Acelera Hub, tech stack, documentação inicial
@@ -166,9 +166,14 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 - [x] API de Atributos: migration V1, entidades `Usuario` e `Atributo`, CRUD de `/atributos` (RF17–RF20) com RN01, RN02, RN03, RN09, RN10, RN11 e RN12, 28 testes e coleção do Postman em `docs/postman/`. Usuário de desenvolvimento temporário (`UsuarioDevSeed`, `UsuarioLogado`) até o JWT. PR #4 mergeado (05/12)
 - [ ] CI no GitHub Actions e proteção da `main`: adiados por decisão do Kalebe. O card voltou ao Product Backlog na review de 05/12
 
+### S06 em andamento (começou em 05/12)
+- [x] Cadastro e login com Spring Security + JWT (RF01, RF02, RF05; RN04–RN08, RN29): migration V2 (caderno e divisória "Geral"), senha em BCrypt, token HS256 de 24h com a chave em `JWT_SECRET`, 401 genérico no login, rotas protegidas, CORS restrito e Swagger com Authorize. 52 testes (com integração no `orion_test`). Testado no Swagger com o banco de dev. PR #5 mergeado (05/12)
+- [~] Isolamento por usuário (RNF03): o `UsuarioLogado` já lê o usuário do token e o usuário de desenvolvimento foi removido (PR #5). Falta o teste de integração "o usuário A não lê, não edita e não apaga atributo do usuário B"
+- [ ] API de Hábitos (RF21–RF26): Kalebe coda, com aula e revisão
+
 ### Próximo passo
-- Recalcular o cronograma: a S05 terminou em 05/12, e a S06 (30/11–06/12) ainda não começou. O prazo final (08/03/2027) não muda
-- S06: JWT, isolamento por usuário (remove o usuário de desenvolvimento) e API de Hábitos
+- Fechar o isolamento (teste A × B) e começar a API de Hábitos
+- Recalcular o cronograma com o que sobrar da S06. O prazo final (08/03/2027) não muda
 
 ---
 
@@ -185,5 +190,7 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 | 24/11/2026 | Diagramas de classes e de fluxo em draw.io (`.drawio` + PNG) |
 | 25/11/2026 | Sem Docker: PostgreSQL instalado no Windows e banco `orion_test` para testes de integração |
 | 29/11/2026 | Spring Boot Actuator para o `/health` (em vez de controller próprio), porque já confere o banco |
+| 05/12/2026 | JWT com o resource server do Spring Security (Nimbus, HS256), sem filtro próprio. Usuário de cada requisição vem do `sub` do token |
+| 05/12/2026 | Commits e PRs do Orion só no nome do Kalebe, sem coautoria do Claude |
 | 25/11/2026 | Engenharia concluída antes. S05 começa em 25/11, sprints antecipadas em 2 semanas. Previsão da release em 22/02/2027, prazo final mantido em 08/03/2027 |
 | 27/11/2026 | Protótipos das telas feitos em HTML, CSS e JS (`prototipos/`) com o Claude Code e skills de UI/UX, no lugar do Figma |
