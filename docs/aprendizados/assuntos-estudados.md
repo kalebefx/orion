@@ -47,3 +47,13 @@ Linha do tempo do que já foi estudado. Cada assunto aponta para o arquivo onde 
 | Assunto | Em uma linha | Onde |
 |---|---|---|
 | Postman | Testar as rotas com uma coleção de requisições prontas | [ferramentas.md](ferramentas.md#postman-testar-a-api-com-uma-coleção) |
+
+## S06 · 05/12/2026 — Cadastro e login com Spring Security + JWT
+
+| Assunto | Em uma linha | Onde |
+|---|---|---|
+| Autenticação × autorização, 401 × 403 | "Quem é você" × "você pode isso" | [seguranca-jwt.md](seguranca-jwt.md#autenticação--autorização) |
+| Hash de senha com BCrypt | O banco guarda só um hash irreversível, com sal e lento de propósito | [seguranca-jwt.md](seguranca-jwt.md#senha-com-hash-bcrypt-rn05) |
+| JWT | Token assinado com quem é o usuário (`sub`) e até quando vale (`exp`) | [seguranca-jwt.md](seguranca-jwt.md#jwt-json-web-token) |
+| SecurityFilterChain | O "porteiro" que confere o token antes do controller | [seguranca-jwt.md](seguranca-jwt.md#o-caminho-de-uma-requisição-com-token) |
+| CORS | O navegador só deixa o front chamar a API se ela permitir | [seguranca-jwt.md](seguranca-jwt.md#cors) |

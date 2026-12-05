@@ -7,7 +7,7 @@ Status: **validado em 25/11/2026**.
 ## Convenções
 
 - Base: `/api/v1`. JSON em UTF-8. Campos em camelCase.
-- Autenticação: header `Authorization: Bearer <token>` em todas as rotas, exceto `/auth/*` e `/health`.
+- Autenticação: header `Authorization: Bearer <token>` em todas as rotas, exceto `/auth/cadastro`, `/auth/login`, `/health` e o Swagger.
 - Datas em ISO 8601: `2026-12-07`, `09:30`, `2026-12-07T19:30:00-03:00`.
 - Listas grandes são paginadas: `?page=0&size=20`.
 - Erros seguem o formato Problem Details (RFC 9457):
@@ -42,6 +42,29 @@ Status: **validado em 25/11/2026**.
 | GET | `/health` | Saúde da API, para o deploy e o monitor | RNF05 |
 
 O logout (RF03) é feito no front, apagando o token (RN07).
+
+**`POST /auth/cadastro`** → `201`
+
+```json
+// pedido
+{ "nome": "Kalebe", "email": "kalebe@orion.dev", "senha": "senha1234" }
+// resposta (nunca devolve a senha)
+{ "id": 1, "nome": "Kalebe", "email": "kalebe@orion.dev" }
+```
+
+- `400`: nome fora de 2 a 80 caracteres, e-mail inválido (RN04) ou senha com menos de 8 caracteres, sem letra ou sem número (RN05).
+- `409` com `"regra": "RN04"`: e-mail já cadastrado (sem diferenciar maiúsculas).
+
+**`POST /auth/login`** → `200`
+
+```json
+// pedido
+{ "email": "kalebe@orion.dev", "senha": "senha1234" }
+// resposta: o token vale 24 horas (RN06)
+{ "token": "eyJhbGciOiJIUzI1NiJ9...", "expiraEm": "2026-12-06T14:00:00Z" }
+```
+
+- `401` com `"detail": "E-mail ou senha inválidos."`, tanto para senha errada quanto para e-mail sem conta (RN06).
 
 ### Perfil — S07
 

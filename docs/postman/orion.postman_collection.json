@@ -1,12 +1,26 @@
 {
   "info": {
     "name": "Orion API",
-    "description": "Coleção da API do Orion (docs/api.md). Importe no Postman: File > Import. A variável {{baseUrl}} aponta para a API local.",
+    "description": "Coleção da API do Orion. Ordem: Health → Autenticação (cadastro e login guardam o token) → Atributos. A coleção manda o token sozinha (aba Authorization da coleção: Bearer {{token}}). Para testar de novo do zero, troque a variável email.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
-    { "key": "atributoId", "value": "1" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "atributoId",
+      "value": "1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": "kalebe@orion.dev"
+    }
   ],
   "item": [
     {
@@ -14,7 +28,143 @@
       "item": [
         {
           "name": "GET /health",
-          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Autenticação (S06)",
+      "item": [
+        {
+          "name": "Cadastro (RF01) → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/cadastro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Kalebe\",\n  \"email\": \"{{email}}\",\n  \"senha\": \"senha1234\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Cadastro com e-mail repetido (RN04) → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/cadastro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Outra pessoa\",\n  \"email\": \"{{email}}\",\n  \"senha\": \"outra1234\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Cadastro com senha fraca (RN05) → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/cadastro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Kalebe\",\n  \"email\": \"fraca@orion.dev\",\n  \"senha\": \"12345678\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Login (RF02) → 200 e guarda o token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"senha1234\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guarda o token: as outras requisições mandam 'Authorization: Bearer {{token}}' sozinhas.",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login com senha errada (RN06) → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"senhaErrada9\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Atributos sem token → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/atributos",
+            "auth": {
+              "type": "noauth"
+            }
+          }
         }
       ]
     },
@@ -23,7 +173,10 @@
       "item": [
         {
           "name": "Listar atributos (RF17)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/atributos" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/atributos"
+          }
         },
         {
           "name": "Criar atributo (RF18) → 201",
@@ -43,7 +196,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/atributos",
             "body": {
               "mode": "raw",
@@ -55,25 +213,46 @@
           "name": "Criar sem cor: usa a paleta (RN10) → 201",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/atributos",
-            "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Inteligência\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Inteligência\"\n}"
+            }
           }
         },
         {
           "name": "Criar com nome duplicado (RN03) → 409",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/atributos",
-            "body": { "mode": "raw", "raw": "{\n  \"nome\": \"  saúde \"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"  saúde \"\n}"
+            }
           }
         },
         {
           "name": "Criar com dados inválidos (RN09–RN11) → 400",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/atributos",
             "body": {
               "mode": "raw",
@@ -83,17 +262,28 @@
         },
         {
           "name": "Detalhe do atributo (RF17)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/atributos/{{atributoId}}" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/atributos/{{atributoId}}"
+          }
         },
         {
           "name": "Atributo inexistente (RN01) → 404",
-          "request": { "method": "GET", "url": "{{baseUrl}}/atributos/999999" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/atributos/999999"
+          }
         },
         {
           "name": "Editar atributo (RF19, RF44)",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/atributos/{{atributoId}}",
             "body": {
               "mode": "raw",
@@ -103,9 +293,22 @@
         },
         {
           "name": "Excluir atributo (RF20, RN12) → 204",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/atributos/{{atributoId}}" }
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/atributos/{{atributoId}}"
+          }
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }

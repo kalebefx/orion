@@ -269,6 +269,8 @@ Estrutura de todo teste: **prepara** (dados e mocks) → **executa** (chama o m�
 - `assertThatThrownBy(() -> ...).isInstanceOf(RegraNegocioException.class)` → confere que lançou a exceção.
 
 ## Usuário de desenvolvimento (temporário até a S06)
+
+> **Removido na S06 (05/12):** agora o usuário vem do token JWT. Ver [seguranca-jwt.md](seguranca-jwt.md#o-caminho-de-uma-requisição-com-token).
 Sem login ainda, os atributos precisam de um dono. O `config/UsuarioDevSeed` cria o usuário `dev@orion.local`
 quando a API sobe.
 

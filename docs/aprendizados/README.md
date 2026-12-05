@@ -15,6 +15,7 @@ Conforme o projeto avança, entram arquivos novos (ex.: `seguranca-jwt.md` na S0
 |---|---|
 | [assuntos-estudados.md](assuntos-estudados.md) | Linha do tempo: o que foi estudado em cada dia e sprint |
 | [java-basico.md](java-basico.md) | A linguagem: Strings, listas, lambda, construtor, herança, `protected`, `Long` × `long`, `BigDecimal`, `record` |
+| [seguranca-jwt.md](seguranca-jwt.md) | Cadastro, login, BCrypt, JWT, 401 × 403, CORS e o caminho de uma requisição com token |
 | [java-excecoes.md](java-excecoes.md) | Exceções: o que são, checked × unchecked, exceção personalizada |
 | [spring-boot.md](spring-boot.md) | Conceitos do Spring: camadas, caminho da requisição, Swagger, tratamento de erros, log, `/health`, entidade, repository, service, DTO, `application.yml` |
 | [banco-de-dados.md](banco-de-dados.md) | PostgreSQL, SQL das tabelas e migrations do Flyway |
