@@ -41,3 +41,9 @@ Linha do tempo do que já foi estudado. Cada assunto aponta para o arquivo onde 
 | Controller e `ResponseEntity` | Rotas, 201 com `Location`, 204 sem corpo | [spring-boot.md](spring-boot.md#controller) |
 | `@Transactional` e dirty checking | Tudo ou nada no banco. Alterou o objeto, o Hibernate grava | [spring-boot.md](spring-boot.md#transactional) |
 | Testes com Mockito e `@WebMvcTest` 🔁 | Testar regra e HTTP sem banco, usando objetos falsos | [spring-boot.md](spring-boot.md#testes-do-back-end) |
+
+## S05 · 05/12/2026 — Teste da API de Atributos
+
+| Assunto | Em uma linha | Onde |
+|---|---|---|
+| Postman | Testar as rotas com uma coleção de requisições prontas | [ferramentas.md](ferramentas.md#postman-testar-a-api-com-uma-coleção) |

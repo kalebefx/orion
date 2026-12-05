@@ -46,6 +46,25 @@ git push -u origin feat/s05-api-atributos   # 4. primeiro push da branch (depois
 
 O código mora na **pasta** do projeto, não no editor. Claude Code, VS Code e Explorador abrem os mesmos arquivos.
 
+## Postman: testar a API com uma coleção
+*S05 · 05/12/2026*
+
+O Postman manda requisições para a API e mostra a resposta. Uma **coleção** é uma pasta de requisições prontas,
+salva no repositório (`docs/postman/orion.postman_collection.json`), para qualquer pessoa testar do mesmo jeito.
+
+1. Subir a API (`.\mvnw.cmd spring-boot:run`).
+2. Postman → **Import** → escolher o arquivo da coleção.
+3. Clicar na requisição → **Send** → conferir o **status** (ex.: `201 Created`, `409 Conflict`) e o **Body**.
+
+- `{{baseUrl}}` é uma **variável** da coleção (`http://localhost:8080/api/v1`): troca o endereço num lugar só.
+- Um **script** na requisição pode guardar um valor da resposta para as próximas (o `id` do atributo criado vai para `{{atributoId}}`).
+- Testar também os **erros** (400, 404, 409), não só o caminho feliz.
+
+| Postman | Swagger |
+|---|---|
+| Programa à parte; coleção salva e versionada no Git | Página dentro da própria API |
+| Bom para repetir uma sequência de testes | Bom para explorar e conhecer as rotas |
+
 ## Testar o tratador de erros no Swagger
 O tratador não é rota, então não aparece no Swagger. Para testar, cria-se um **controller temporário** com uma rota
 que lança cada exceção. No Swagger: clicar na rota → **Try it out** → **Execute** → ver o *Response body*.

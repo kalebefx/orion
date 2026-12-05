@@ -34,6 +34,7 @@ public class AtributoService {
     public Atributo adicionarAtributo(Usuario usuario, String nome, String cor, BigDecimal metaHorasSemanais) {
         String nomeLimpo = limparNome(nome);
 
+        /* RN03: se já existe um atributo com o mesmo nome, que pertence àquele usuário específico */
         if (atributoRepository.existsByUsuarioAndNomeIgnoreCase(usuario, nomeLimpo)) {
             throw nomeDuplicado(nomeLimpo);
         }
