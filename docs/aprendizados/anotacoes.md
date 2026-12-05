@@ -18,6 +18,21 @@ Lembrete: anotação é uma etiqueta colada **em cima** de uma classe, campo ou 
 `fetch = FetchType.LAZY` → só busca o usuário no banco se alguém pedir.
 `optional = false` → todo atributo tem que ter um usuário.
 
+## Entidades: relação um para um
+
+| Anotação | Onde vai | O que faz | Exemplo no Orion |
+|---|---|---|---|
+| `@OneToOne` + `@JoinColumn(unique = true)` | No campo do "dono" | "Um para um": um caderno para um usuário | `Caderno.usuario` |
+
+## Segurança e injeção
+
+| Anotação | Onde vai | O que faz | Exemplo no Orion |
+|---|---|---|---|
+| `@Autowired` | Num dos construtores | Com **dois** construtores, diz ao Spring qual usar. Com um só, não precisa | `TokenService` |
+| `@Value("${orion.jwt.segredo}")` | No parâmetro do construtor | Lê um valor do `application.yml` (que pode vir do `.env`) | `JwtConfig` |
+| `@ResponseStatus(HttpStatus.CREATED)` | No método do controller | Muda o status de sucesso (201 em vez de 200) sem precisar de `ResponseEntity` | `AuthController.cadastrar` |
+| `@Email` | No campo do DTO | Recusa texto que não é e-mail | `CadastroRequest.email` |
+
 ## Tratamento de erros
 
 | Anotação | Onde vai | O que faz | Exemplo no Orion |
@@ -60,6 +75,8 @@ Toda anotação de validação aceita `message = "..."`: escreva em português, 
 | `@Mock` / `@InjectMocks` | Nos campos | Cria o falso / cria a classe real recebendo os falsos |
 | `@WebMvcTest(X.class)` | Na classe | Sobe só a camada web do controller X, sem banco |
 | `@MockitoBean` | No campo | Troca um bean do Spring por um mock no `@WebMvcTest` |
+| `@SpringBootTest` + `@AutoConfigureMockMvc` | Na classe | Sobe a API **inteira** (com banco) e deixa chamar as rotas: teste de integração |
+| `@ActiveProfiles("test")` | Na classe | Usa o `application-test.yml` (banco `orion_test`) |
 
 ## Configuração
 

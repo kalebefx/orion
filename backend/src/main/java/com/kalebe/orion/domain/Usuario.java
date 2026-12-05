@@ -33,5 +33,18 @@ public class Usuario {
     public Long getId() {
         return id;
     }
-    
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    /** Só o hash BCrypt (RN05). A senha em texto nunca é guardada. */
+    public String getSenhaHash() {
+        return senhaHash;
+    }
+
 }

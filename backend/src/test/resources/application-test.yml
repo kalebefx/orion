@@ -4,3 +4,8 @@ spring:
     url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/orion_test}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD}
+
+# Chave só para os testes (nunca usada fora deles). Em dev e produção vem do JWT_SECRET.
+orion:
+  jwt:
+    segredo: ${JWT_SECRET:chave-de-teste-do-orion-com-mais-de-32-caracteres}

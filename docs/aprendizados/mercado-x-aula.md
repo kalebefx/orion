@@ -14,3 +14,7 @@ O que se usa em projetos de empresa, comparado ao jeito que costuma aparecer em 
 | Números com casas decimais | `double` | `BigDecimal` | `double` arredonda; dinheiro, horas e metas precisam ser exatos |
 | Entidade | Todos os getters e setters, construtor público vazio | Construtor vazio `protected`, sem `setId` | Protege a entidade de ser criada ou alterada de forma errada |
 | Documentação da API | Um documento escrito à mão | **Swagger** gerado do código | Não fica desatualizada |
+| Login com JWT | Filtro escrito à mão com a biblioteca jjwt | **Resource server** do próprio Spring Security | Menos código próprio: o Spring já confere assinatura e validade, e é mantido pelo time do Spring |
+| Senha no banco | MD5, SHA-1 ou até texto puro | **BCrypt** (ou Argon2) | MD5/SHA são rápidos demais: quem rouba o banco testa bilhões de senhas por segundo |
+| Erro de login | "Usuário não encontrado" / "Senha errada" | Uma mensagem só: "E-mail ou senha inválidos." | Mensagens diferentes revelam quais e-mails têm conta |
+| Chave do token | Escrita no código ou no `application.yml` | Variável de ambiente (`JWT_SECRET`) | Quem tem a chave fabrica tokens de qualquer usuário |

@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.doThrow;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -22,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,7 +38,7 @@ import com.kalebe.orion.service.AtributoService;
 
 /**
  * Testa só a camada HTTP do AtributoController: rotas, status, JSON e o tratador de erros.
- * O service é um mock, então não usa banco.
+ * O service é um mock, então não usa banco. O jwt() simula uma requisição com token válido.
  */
 @WebMvcTest(AtributoController.class)
 @Import(SecurityConfig.class)
@@ -50,6 +52,10 @@ class AtributoControllerTest {
 
     @MockitoBean
     private UsuarioLogado usuarioLogado;
+
+    /** O SecurityConfig precisa de um JwtDecoder; nos testes, o jwt() abaixo já entrega um token pronto. */
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     private final Usuario usuario = new Usuario("Dev", "dev@orion.local", "sem-login");
 
@@ -70,7 +76,7 @@ class AtributoControllerTest {
         when(atributoService.listarAtributos(usuario))
                 .thenReturn(List.of(atributoSalvo(1L, "Saúde", "#2A9468", "7.5")));
 
-        mockMvc.perform(get("/atributos"))
+        mockMvc.perform(get("/atributos").with(jwt()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].nome").value("Saúde"))
@@ -83,7 +89,7 @@ class AtributoControllerTest {
         when(atributoService.adicionarAtributo(eq(usuario), eq("Saúde"), eq("#2A9468"), any()))
                 .thenReturn(atributoSalvo(5L, "Saúde", "#2A9468", "7.5"));
 
-        mockMvc.perform(post("/atributos")
+        mockMvc.perform(post("/atributos").with(jwt())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         { "nome": "Saúde", "cor": "#2A9468", "metaHorasSemanais": 7.5 }
@@ -95,7 +101,7 @@ class AtributoControllerTest {
 
     @Test
     void deveResponder400ComAMensagemQuandoONomeForVazio_RN02() throws Exception {
-        mockMvc.perform(post("/atributos")
+        mockMvc.perform(post("/atributos").with(jwt())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         { "nome": "   " }
@@ -106,7 +112,7 @@ class AtributoControllerTest {
 
     @Test
     void deveResponder400QuandoAMetaNaoForEmPassosDe30Minutos_RN11() throws Exception {
-        mockMvc.perform(post("/atributos")
+        mockMvc.perform(post("/atributos").with(jwt())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         { "nome": "Saúde", "metaHorasSemanais": 7.25 }
@@ -119,7 +125,7 @@ class AtributoControllerTest {
         when(atributoService.adicionarAtributo(eq(usuario), eq("Saúde"), any(), any()))
                 .thenThrow(new RegraNegocioException("RN03", "Já existe um atributo chamado 'Saúde'."));
 
-        mockMvc.perform(post("/atributos")
+        mockMvc.perform(post("/atributos").with(jwt())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         { "nome": "Saúde" }
@@ -133,7 +139,7 @@ class AtributoControllerTest {
         when(atributoService.buscarAtributoPorId(1L, usuario))
                 .thenReturn(atributoSalvo(1L, "Saúde", "#2A9468", null));
 
-        mockMvc.perform(get("/atributos/1"))
+        mockMvc.perform(get("/atributos/1").with(jwt()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Saúde"))
                 .andExpect(jsonPath("$.habitosVinculados").value(0))
@@ -146,7 +152,7 @@ class AtributoControllerTest {
         when(atributoService.buscarAtributoPorId(99L, usuario))
                 .thenThrow(new RecursoNaoEncontradoException("Atributo não encontrado."));
 
-        mockMvc.perform(get("/atributos/99"))
+        mockMvc.perform(get("/atributos/99").with(jwt()))
                 .andExpect(status().isNotFound());
     }
 
@@ -155,7 +161,7 @@ class AtributoControllerTest {
         when(atributoService.editarAtributo(eq(1L), eq(usuario), eq("Saúde e corpo"), any(), any()))
                 .thenReturn(atributoSalvo(1L, "Saúde e corpo", "#2A9468", "10"));
 
-        mockMvc.perform(put("/atributos/1")
+        mockMvc.perform(put("/atributos/1").with(jwt())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         { "nome": "Saúde e corpo", "metaHorasSemanais": 10 }
@@ -166,7 +172,7 @@ class AtributoControllerTest {
 
     @Test
     void deveExcluirComStatus204_RN12() throws Exception {
-        mockMvc.perform(delete("/atributos/1"))
+        mockMvc.perform(delete("/atributos/1").with(jwt()))
                 .andExpect(status().isNoContent());
 
         verify(atributoService).excluirAtributo(1L, usuario);
@@ -177,7 +183,14 @@ class AtributoControllerTest {
         doThrow(new RecursoNaoEncontradoException("Atributo não encontrado."))
                 .when(atributoService).excluirAtributo(99L, usuario);
 
-        mockMvc.perform(delete("/atributos/99"))
+        mockMvc.perform(delete("/atributos/99").with(jwt()))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deveResponder401SemToken() throws Exception {
+        mockMvc.perform(get("/atributos"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.title").value("Não autorizado"));
     }
 }

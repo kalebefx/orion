@@ -78,3 +78,5 @@ Decisões técnicas do Orion e o motivo de cada uma. Uma decisão nova ou uma tr
 | 2026-11-24 | Bloco com data em vez de entidade Semana | Classe Semana com data de início (trocar o início da semana bagunçava semanas antigas) |
 | 2026-11-24 | Diagramas de classes e de fluxo no draw.io | Mermaid |
 | 2026-11-24 | Monorepo com `backend/` e `frontend/` | Dois repositórios (mais trabalho para manter CI, versões e docs em sincronia) |
+| 2026-12-05 | JWT com o resource server do próprio Spring Security (`spring-boot-starter-security-oauth2-resource-server`, Nimbus), assinatura HS256 com a chave em `JWT_SECRET` | Biblioteca jjwt com um filtro escrito à mão (mais código próprio para manter e testar) |
+| 2026-12-05 | Mockito carregado como agente da JVM nos testes (`maven-surefire-plugin`) | Deixar o Mockito se anexar sozinho (falhou na máquina e vai parar de funcionar nos próximos JDKs) |
