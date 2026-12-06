@@ -33,3 +33,13 @@ O que eu errei codando e a forma certa. Releia de vez em quando: os mesmos erros
 |---|---|---|---|
 | Commit fora do padrão | `Finalizando feat atributo` | `feat(atributo): cria repository e service` | Conventional Commits (`processo.md`): o histórico vira changelog e mostra o que cada commit fez |
 | Service sem as RN de formato e de duplicado | Só cria e salva | Remover os espaços (RN02), conferir o duplicado antes de salvar (RN03), cor padrão (RN10) | Sem conferir antes, o índice único do banco barra com erro genérico em vez de um 409 com a `regra` |
+
+## S06 · 06/12/2026 — Conceitos que confundi no fluxo do login
+
+| Confundi | O certo |
+|---|---|
+| "O controller envia para o `CadastroRequest`" | O `CadastroRequest` é o **formato** do JSON que chega (DTO). O controller envia para o **`AuthService`** |
+| "O cadastro já loga" | São duas chamadas: o cadastro responde 201 **sem token**; o token só vem no **login** |
+| "O porteiro só roda no login" | O `SecurityConfig` roda em **toda** requisição. Cadastro e login passam porque estão na lista de rotas livres |
+| "A API sabe que o token era do usuário 2" | A API não guarda tokens. Ela percebe que a **assinatura não bate** com o conteúdo alterado |
+| "Token do dia" | O token vale **24 horas a partir do login** (`exp`), não até o fim do dia |

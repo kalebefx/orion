@@ -2,6 +2,46 @@
 
 *S06 · 05/12/2026*
 
+## 🧭 O fluxo completo em 5 passos (minha autoexplicação)
+
+*Revisado em 06/12/2026, no passeio pelo código. Tente dizer de cabeça antes de ler.*
+
+```
+1. CADASTRO    POST /auth/cadastro {nome, email, senha}
+               SecurityConfig: rota livre, passa
+               AuthController: o JSON vira CadastroRequest e o @Valid confere o formato (400)
+               AuthService:   e-mail repetido? (409) → BATE a senha no liquidificador (BCrypt)
+                              → salva só o SUCO (hash) + caderno + divisória "Geral"
+               ← 201 {id, nome, email}         (não loga sozinho, não devolve token)
+
+2. LOGIN       POST /auth/login {email, senha}
+               SecurityConfig: rota livre, passa
+               AuthService:   BATE DE NOVO a senha digitada e COMPARA com o suco guardado
+                              errou e-mail ou senha → 401 "E-mail ou senha inválidos."
+               TokenService:  escreve o CRACHÁ (sub = meu id, exp = +24h) e CARIMBA com JWT_SECRET
+               ← 200 {token, expiraEm}
+
+3. USO         eu mando o crachá em toda requisição:  Authorization: Bearer <token>
+
+4. PORTEIRO    SecurityConfig + JwtDecoder (rodam ANTES do controller, em TODA requisição):
+               sem crachá, carimbo falso ou vencido → 401, e o controller nem roda
+
+5. DE QUEM É   carimbo ok → o crachá fica na "gaveta" (SecurityContext)
+               UsuarioLogado lê o sub (meu id) → o service busca só os MEUS atributos
+               ← 200 [meus atributos]
+```
+
+| Arquivo | Papel | Comparação |
+|---|---|---|
+| `AuthController` | Porta de entrada do cadastro e do login. Não tem regra: recebe, delega, responde | Recepção |
+| `AuthService` | `encode` no cadastro, `matches` no login | Liquidificador |
+| `TokenService` + `JwtConfig` | Escreve o token e assina com a chave | Crachá e carimbo |
+| `SecurityConfig` | Rotas livres × protegidas, confere o token, 401 | Porteiro |
+| `UsuarioLogado` | Lê o `sub` do token: de quem é a requisição | Ler o nome no crachá |
+
+**Por que trocar o `sub` no token não funciona?** A API não lembra dos tokens que gerou. Ela refaz o carimbo
+em cima do conteúdo alterado e vê que não bate com a assinatura que veio. Sem a chave, ninguém carimba de novo → 401.
+
 ## Autenticação × autorização
 - **Autenticação:** "quem é você?" → o login confere e-mail e senha.
 - **Autorização:** "você pode fazer isso?" → cada requisição mostra o token, e o Spring decide se ela entra.
@@ -78,6 +118,11 @@ O `AuthService` vai além: roda o BCrypt mesmo quando o e-mail não existe, para
 O navegador bloqueia um site de chamar uma API de **outro endereço**, a não ser que a API permita.
 O front (`localhost:5173`, depois o domínio do Cloudflare) é outro endereço, então a API libera só esses (`orion.cors.origens`).
 CORS é regra do **navegador**: Postman e Swagger não são afetados.
+
+**Em entrevista, saiba os 4 pontos:** (1) é regra do navegador, que só deixa um site chamar API de outro endereço se ela autorizar;
+(2) existe para um site malicioso não usar o seu navegador logado para chamar APIs no seu nome;
+(3) sintoma clássico: funciona no Postman e dá erro de CORS no console do navegador;
+(4) resolve no back-end liberando só os endereços do front, nunca `*` em produção.
 
 ## CSRF desligado
 O CSRF é um ataque que usa o **cookie** de sessão do navegador. A API não usa cookie (usa o token no header), então a proteção é desligada.
