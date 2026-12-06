@@ -1,0 +1,93 @@
+package com.kalebe.orion;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.jayway.jsonpath.JsonPath;
+
+/**
+ * Teste de integração do isolamento por usuário (RN01, RNF03): com o token de um
+ * usuário, tenta ler, editar e apagar o recurso de outro. Tem que responder 404.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class IsolamentoIntegracaoTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    private static String emailNovo() {
+        return "teste-" + UUID.randomUUID() + "@orion.dev";
+    }
+
+    /** Cadastra um usuário novo, faz o login e devolve o token dele. */
+    private String cadastrarEEntrar() throws Exception {
+        String email = emailNovo();
+        mockMvc.perform(post("/auth/cadastro").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"nome": "Teste", "email": "%s", "senha": "senha1234"}""".formatted(email)))
+                .andExpect(status().isCreated());
+
+        String resposta = mockMvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"email": "%s", "senha": "senha1234"}""".formatted(email)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(resposta, "$.token");
+    }
+
+    @Test
+    void naoDeveLerEditarNemApagarAtributoDeOutroUsuario_RN01() throws Exception {
+        String tokenAna = cadastrarEEntrar();
+        String tokenBruno = cadastrarEEntrar();
+
+        // A Ana cria um atributo, e guardamos o id dele.
+        String resposta = mockMvc.perform(post("/atributos")
+                        .header("Authorization", "Bearer " + tokenAna)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Saúde"}"""))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Number id = JsonPath.read(resposta, "$.id");
+
+        // O Bruno tenta ler, editar e apagar o atributo da Ana: 404 nos três.
+        mockMvc.perform(get("/atributos/" + id).header("Authorization", "Bearer " + tokenBruno))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(put("/atributos/" + id)
+                        .header("Authorization", "Bearer " + tokenBruno)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Invadido"}"""))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(delete("/atributos/" + id).header("Authorization", "Bearer " + tokenBruno))
+                .andExpect(status().isNotFound());
+
+        // Na lista do Bruno, o atributo da Ana não aparece (ele ainda não criou nenhum).
+        mockMvc.perform(get("/atributos").header("Authorization", "Bearer " + tokenBruno))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        // A Ana continua com o atributo intacto: o PUT e o DELETE do Bruno não mudaram nada.
+        mockMvc.perform(get("/atributos/" + id).header("Authorization", "Bearer " + tokenAna))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Saúde"));
+    }
+}
