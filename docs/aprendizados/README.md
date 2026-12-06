@@ -13,6 +13,7 @@ Conforme o projeto avança, entram arquivos novos (ex.: `seguranca-jwt.md` na S0
 
 | Arquivo | O que tem |
 |---|---|
+| [glossario.md](glossario.md) | Nomes importantes (JWT, BCrypt, token, hash, claim...) em uma linha cada |
 | [assuntos-estudados.md](assuntos-estudados.md) | Linha do tempo: o que foi estudado em cada dia e sprint |
 | [java-basico.md](java-basico.md) | A linguagem: Strings, listas, lambda, construtor, herança, `protected`, `Long` × `long`, `BigDecimal`, `record` |
 | [seguranca-jwt.md](seguranca-jwt.md) | Cadastro, login, BCrypt, JWT, 401 × 403, CORS e o caminho de uma requisição com token |
