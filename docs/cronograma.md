@@ -91,7 +91,7 @@ Terminou com 6 dias de atraso (semana de provas). O CI e a proteção da `main` 
 ### S06 — 30/11 → 06/12 · Autenticação
 
 - Cadastro e login com Spring Security + JWT (RF01, RF02, RF05) ✔️ (05/12, PR #5)
-- Isolamento de dados por usuário em todos os endpoints (RNF03) (em andamento: usuário já vem do token; falta o teste A × B)
+- Isolamento de dados por usuário em todos os endpoints (RNF03) (feito em 06/12: usuário vem do token e o teste de integração A × B cobre os atributos)
 - CRUD de Hábito com ativar e desativar, com testes (RF21–RF26)
 
 ### S07 — 07/12 → 13/12 · Hobby e Perfil

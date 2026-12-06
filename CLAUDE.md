@@ -168,11 +168,11 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 
 ### S06 em andamento (começou em 05/12)
 - [x] Cadastro e login com Spring Security + JWT (RF01, RF02, RF05; RN04–RN08, RN29): migration V2 (caderno e divisória "Geral"), senha em BCrypt, token HS256 de 24h com a chave em `JWT_SECRET`, 401 genérico no login, rotas protegidas, CORS restrito e Swagger com Authorize. 52 testes (com integração no `orion_test`). Testado no Swagger com o banco de dev. PR #5 mergeado (05/12)
-- [~] Isolamento por usuário (RNF03): o `UsuarioLogado` já lê o usuário do token e o usuário de desenvolvimento foi removido (PR #5). Falta o teste de integração "o usuário A não lê, não edita e não apaga atributo do usuário B"
+- [x] Isolamento por usuário (RNF03, RN01): o `UsuarioLogado` lê o usuário do token (PR #5) e o `IsolamentoIntegracaoTest` prova, no `orion_test`, que o usuário B recebe 404 ao ler, editar e apagar o atributo do usuário A, não o vê na lista e não altera nada. 53 testes (06/12)
 - [ ] API de Hábitos (RF21–RF26): Kalebe coda, com aula e revisão
 
 ### Próximo passo
-- Fechar o isolamento (teste A × B) e começar a API de Hábitos
+- Começar a API de Hábitos (e incluir hábitos no `IsolamentoIntegracaoTest`)
 - Recalcular o cronograma com o que sobrar da S06. O prazo final (08/03/2027) não muda
 
 ---
