@@ -83,7 +83,7 @@ Toda anotação de validação aceita `message = "..."`: escreva em português, 
 | Anotação | Onde vai | O que faz | Exemplo no Orion |
 |---|---|---|---|
 | `@Configuration` | Na classe | "Esta classe tem configurações". O Spring lê quando a API sobe | `OpenApiConfig`, `SecurityConfig` |
-| `@Bean` | No método | O objeto devolvido passa a ser gerenciado pelo Spring | `orionOpenApi()` |
+| `@Bean` | No método | O objeto devolvido passa a ser gerenciado pelo Spring | `orionOpenApi()`, `passwordEncoder()` (BCrypt), `jwtEncoder()` e `jwtDecoder()` no `JwtConfig` |
 
 ## Swagger
 
