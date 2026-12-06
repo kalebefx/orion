@@ -87,6 +87,26 @@ eyJhbGciOiJIUzI1NiJ9 . eyJzdWIiOiI3IiwiZXhwIjoxNzY1MDY... . 3yX8k2...
 - O que protege é a **assinatura**: feita com a chave secreta (`JWT_SECRET`). Se alguém mudar o `sub` para virar outro usuário, a assinatura não bate e o Spring recusa (401).
 - Quem tem a chave consegue fabricar tokens, por isso ela fica só em variável de ambiente.
 
+## JwtEncoder × JwtDecoder (o carimbo e o conferidor)
+
+Os dois são criados no `JwtConfig` com **a mesma chave** (`JWT_SECRET`), por isso a assinatura se chama HS256.
+
+| | JwtEncoder | JwtDecoder |
+|---|---|---|
+| Faz o quê | **Fabrica e carimba** o token (escreve as claims e assina) | **Confere o carimbo** e a validade (`exp`) |
+| Quando roda | Uma vez, no **login** | Em **toda** requisição protegida |
+| Quem usa | `TokenService.gerar(...)` | O porteiro (`SecurityConfig`, no `.oauth2ResourceServer(...jwt...)`) |
+| Comparação | Fazer o crachá e carimbar | O porteiro olhando se o carimbo é verdadeiro e se o crachá não venceu |
+| Se der errado | — | Assinatura não bate ou venceu → 401 |
+
+```java
+// JwtConfig: os dois com a mesma chave
+@Bean JwtEncoder jwtEncoder() { return new NimbusJwtEncoder(new ImmutableSecret<>(chave)); }
+@Bean JwtDecoder jwtDecoder() { return NimbusJwtDecoder.withSecretKey(chave).macAlgorithm(MacAlgorithm.HS256).build(); }
+```
+
+"Encode" = codificar (montar o token). "Decode" = decodificar (abrir e conferir o token).
+
 ## Sem sessão (stateless)
 O servidor **não guarda** quem está logado. Cada requisição traz o próprio token no header:
 
