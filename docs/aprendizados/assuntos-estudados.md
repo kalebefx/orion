@@ -57,3 +57,11 @@ Linha do tempo do que já foi estudado. Cada assunto aponta para o arquivo onde 
 | JWT | Token assinado com quem é o usuário (`sub`) e até quando vale (`exp`) | [seguranca-jwt.md](seguranca-jwt.md#jwt-json-web-token) |
 | SecurityFilterChain | O "porteiro" que confere o token antes do controller | [seguranca-jwt.md](seguranca-jwt.md#o-caminho-de-uma-requisição-com-token) |
 | CORS | O navegador só deixa o front chamar a API se ela permitir | [seguranca-jwt.md](seguranca-jwt.md#cors) |
+
+## S06 · 06/12/2026 — Passeio pelo código do login
+
+| Assunto | Em uma linha | Onde |
+|---|---|---|
+| O fluxo completo em 5 passos | Cadastro → login → crachá → porteiro → de quem é | [seguranca-jwt.md](seguranca-jwt.md#-o-fluxo-completo-em-5-passos-minha-autoexplicação) |
+| Glossário de segurança | JWT, BCrypt, token, hash, claim, Bearer... em uma linha cada | [glossario.md](glossario.md) |
+| CORS em entrevista | O que é, por que existe, "funciona no Postman e falha no navegador", como resolver | [seguranca-jwt.md](seguranca-jwt.md#cors) |
