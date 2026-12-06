@@ -19,6 +19,10 @@ senha1234  →  $2a$10$N9qo8uLOickgx2ZMRZoMye... (60 caracteres)
 ```
 
 - No login, o BCrypt **refaz** a conta com a senha digitada e compara: `passwordEncoder.matches(senhaDigitada, hashDoBanco)`.
+
+> **Minha forma de lembrar (o liquidificador):** a senha é o morango, o hash é o suco.
+> Do suco, o invasor não descobre que era morango. Mas, com o morango na mão, o sistema bate de novo e vê se dá o mesmo suco.
+> `encode` = bater e guardar o suco (cadastro). `matches` = bater de novo e comparar (login).
 - Cada hash tem um **sal** aleatório: duas pessoas com a mesma senha ficam com hashes diferentes.
 - O BCrypt é **lento de propósito** (~100 ms). Para quem tenta adivinhar senhas, isso vira anos.
 - Só considera os primeiros 72 bytes, por isso a senha do Orion tem no máximo 72 caracteres.
