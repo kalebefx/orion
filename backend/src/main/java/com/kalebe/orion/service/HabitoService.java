@@ -1,13 +1,18 @@
 package com.kalebe.orion.service;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.kalebe.orion.domain.Atributo;
 import com.kalebe.orion.domain.Habito;
 import com.kalebe.orion.domain.Usuario;
+import com.kalebe.orion.exception.RecursoNaoEncontradoException;
 import com.kalebe.orion.exception.RegraNegocioException;
+import com.kalebe.orion.repository.AtributoRepository;
 import com.kalebe.orion.repository.HabitoRepository;
 
 /**
@@ -18,36 +23,82 @@ import com.kalebe.orion.repository.HabitoRepository;
 @Transactional
 public class HabitoService {
 
+    private final AtributoRepository atributoRepository;
     private final HabitoRepository habitoRepository;
 
-    public HabitoService(HabitoRepository habitoRepository) {
+    public HabitoService(HabitoRepository habitoRepository, AtributoRepository atributoRepository) {
         this.habitoRepository = habitoRepository;
+        this.atributoRepository = atributoRepository;
     }
 
     public Habito adicionarHabito(Usuario usuario, String nome, Set<Long> atributoIds) {
         String nomeLimpo = limparNomeHabito(nome);
 
-        // RN13: nome único por usuário, ignorando maiúsculas e minúsculas.
         if (habitoRepository.existsByUsuarioAndNomeIgnoreCase(usuario, nomeLimpo)) {
             throw nomeDuplicado(nomeLimpo);
         }
 
-        // RN14: o hábito nasce ativo (o padrão do campo na entidade).
         Habito habito = new Habito(usuario, nomeLimpo);
 
-        // TODO (Kalebe): passo 3. Injetar o AtributoRepository, buscar cada id de atributoIds
-        // só entre os atributos do usuário (RN01) e chamar habito.trocarAtributos(...).
+        habito.trocarAtributos(buscarAtributosDoUsuario(atributoIds, usuario));
 
         return habitoRepository.save(habito);
     }
 
-    /** RN13: remove os espaços do começo e do fim antes de salvar (como a RN02 no atributo). */
     private String limparNomeHabito(String nome) {
         return nome.strip();
     }
 
-    /** RN13: nome único por usuário, ignorando maiúsculas e minúsculas. */
     private RegraNegocioException nomeDuplicado(String nome) {
         return new RegraNegocioException("RN13", "Já existe um hábito chamado '" + nome + "'.");
     }
+
+    /**
+     * RN01: transforma os ids em atributos, só entre os do usuário. Id de outro
+     * usuário → 404.
+     */
+    private Set<Atributo> buscarAtributosDoUsuario(Set<Long> ids, Usuario usuario) {
+        Set<Atributo> atributos = new HashSet<>();
+
+        for (Long id : ids) {
+            Atributo atributo = atributoRepository.findByIdAndUsuario(id, usuario)
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Atributo não encontrado."));
+            atributos.add(atributo);
+        }
+
+        return atributos;
+    }
+
+    // Busca os hábitos no banco apenas para leitura (sem editar ou apagar)
+    @Transactional(readOnly = true)
+    public List<Habito> listarHabitos(Usuario usuario) {
+        return habitoRepository.findByUsuarioOrderByIdAsc(usuario);
+    }
+
+    @Transactional(readOnly = true)
+    public Habito buscarHabitosPorId(Long id, Usuario usuario) {
+        return buscarDoUsuario(id, usuario);
+    }
+
+    public Habito editarHabito(Long id, Usuario usuario, String nome, Set<Long> atributoIds) {
+        Habito habito = buscarDoUsuario(id, usuario);
+        String nomeLimpo = limparNomeHabito(nome);
+        Set<Atributo> atributos = buscarAtributosDoUsuario(atributoIds,usuario);
+
+        if (habitoRepository.existsByUsuarioAndNomeIgnoreCaseAndIdNot(usuario, nomeLimpo, id)) {
+            throw nomeDuplicado(nomeLimpo);
+        }
+
+        habito.setNome(nomeLimpo);
+        habito.trocarAtributos(atributos);
+
+        return habito;
+
+    }
+
+    private Habito buscarDoUsuario(Long id, Usuario usuario) {
+        return habitoRepository.findByIdAndUsuario(id, usuario)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Habito não encontrado."));
+    }
+
 }
