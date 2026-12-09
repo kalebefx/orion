@@ -69,10 +69,12 @@ public class HabitoService {
         return atributos;
     }
 
-    // Busca os hábitos no banco apenas para leitura (sem editar ou apagar)
     @Transactional(readOnly = true)
-    public List<Habito> listarHabitos(Usuario usuario) {
-        return habitoRepository.findByUsuarioOrderByIdAsc(usuario);
+    public List<Habito> listarHabitos(Usuario usuario, Boolean ativo) {
+        if (ativo == null) {
+            return habitoRepository.findByUsuarioOrderByIdAsc(usuario);
+        }
+        return habitoRepository.findByUsuarioAndAtivoOrderByIdAsc(usuario, ativo);
     }
 
     @Transactional(readOnly = true)
@@ -83,7 +85,7 @@ public class HabitoService {
     public Habito editarHabito(Long id, Usuario usuario, String nome, Set<Long> atributoIds) {
         Habito habito = buscarDoUsuario(id, usuario);
         String nomeLimpo = limparNomeHabito(nome);
-        Set<Atributo> atributos = buscarAtributosDoUsuario(atributoIds,usuario);
+        Set<Atributo> atributos = buscarAtributosDoUsuario(atributoIds, usuario);
 
         if (habitoRepository.existsByUsuarioAndNomeIgnoreCaseAndIdNot(usuario, nomeLimpo, id)) {
             throw nomeDuplicado(nomeLimpo);
@@ -99,6 +101,18 @@ public class HabitoService {
     private Habito buscarDoUsuario(Long id, Usuario usuario) {
         return habitoRepository.findByIdAndUsuario(id, usuario)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Habito não encontrado."));
+    }
+
+    public void excluirHabito(Long id, Usuario usuario) {
+        Habito habito = buscarDoUsuario(id, usuario);
+        habitoRepository.delete(habito);
+    }
+
+    public Habito alterarAtivo(Long id, Usuario usuario, boolean ativo) {
+        Habito habito = buscarDoUsuario(id, usuario);
+        habito.setAtivo(ativo);
+
+        return habito;
     }
 
 }
