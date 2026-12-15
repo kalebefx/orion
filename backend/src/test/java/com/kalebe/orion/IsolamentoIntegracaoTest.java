@@ -2,6 +2,7 @@ package com.kalebe.orion;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -89,5 +90,76 @@ class IsolamentoIntegracaoTest {
         mockMvc.perform(get("/atributos/" + id).header("Authorization", "Bearer " + tokenAna))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Saúde"));
+    }
+
+    @Test
+    void naoDeveLerEditarDesativarNemApagarHabitoDeOutroUsuario_RN01() throws Exception {
+        String tokenAna = cadastrarEEntrar();
+        String tokenBruno = cadastrarEEntrar();
+
+        // A Ana cria um hábito, e guardamos o id dele.
+        String resposta = mockMvc.perform(post("/habitos")
+                        .header("Authorization", "Bearer " + tokenAna)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Ler", "atributoIds": []}"""))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Number id = JsonPath.read(resposta, "$.id");
+
+        // O Bruno tenta editar, desativar e apagar o hábito da Ana: 404 nos três.
+        mockMvc.perform(put("/habitos/" + id)
+                        .header("Authorization", "Bearer " + tokenBruno)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Invadido", "atributoIds": []}"""))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(patch("/habitos/" + id + "/ativo")
+                        .header("Authorization", "Bearer " + tokenBruno)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"ativo": false}"""))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(delete("/habitos/" + id).header("Authorization", "Bearer " + tokenBruno))
+                .andExpect(status().isNotFound());
+
+        // Na lista do Bruno, o hábito da Ana não aparece.
+        mockMvc.perform(get("/habitos").header("Authorization", "Bearer " + tokenBruno))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        // A Ana continua com o hábito intacto e ativo.
+        mockMvc.perform(get("/habitos").header("Authorization", "Bearer " + tokenAna))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nome").value("Ler"))
+                .andExpect(jsonPath("$[0].ativo").value(true));
+    }
+
+    @Test
+    void naoDeveVincularAtributoDeOutroUsuarioAoHabito_RN01() throws Exception {
+        String tokenAna = cadastrarEEntrar();
+        String tokenBruno = cadastrarEEntrar();
+
+        String resposta = mockMvc.perform(post("/atributos")
+                        .header("Authorization", "Bearer " + tokenAna)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Saúde"}"""))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Number atributoDaAna = JsonPath.read(resposta, "$.id");
+
+        // O Bruno tenta criar um hábito com o atributo da Ana: 404, e nada é criado.
+        mockMvc.perform(post("/habitos")
+                        .header("Authorization", "Bearer " + tokenBruno)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Correr", "atributoIds": [%s]}""".formatted(atributoDaAna)))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/habitos").header("Authorization", "Bearer " + tokenBruno))
+                .andExpect(jsonPath("$").isEmpty());
     }
 }

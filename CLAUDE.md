@@ -1,6 +1,6 @@
 # CLAUDE.md — Projeto Orion
 
-Contexto do projeto para qualquer sessão de desenvolvimento. Atualizado em 05/12/2026.
+Contexto do projeto para qualquer sessão de desenvolvimento. Atualizado em 08/12/2026.
 
 ---
 
@@ -21,7 +21,7 @@ Contexto do projeto para qualquer sessão de desenvolvimento. Atualizado em 05/1
 
 Sistema de gestão de rotina pessoal baseado em atributos. A pessoa cadastra atributos (Saúde, Inteligência, Social...), cria hábitos e hobbies ligados a eles, organiza a semana em blocos de tempo, acompanha tempo e metas por atributo e usa um caderno de notas. Cada usuário vê só os próprios dados. Uso no navegador, desktop e celular.
 
-Portfólio técnico no Acelera Hub. **Release v1.0.0: previsão em 22/02/2027, prazo final em 08/03/2027.**
+Portfólio técnico no Acelera Hub. **Release v1.0.0: previsão e prazo final em 08/03/2027 (cronograma v4.0).**
 
 Fora da v1.0.0: aba de IA (decidido em 24/11), painel admin, compartilhamento, calendários externos, app nativo, bloco recorrente, janela flutuante do caderno. Could (só se sobrar tempo): recuperar senha (RF04), foto (RF43), envio de lembretes (RF48).
 
@@ -34,7 +34,7 @@ Fora da v1.0.0: aba de IA (decidido em 24/11), painel admin, compartilhamento, c
 | `documentacao-inicial.md` | Visão geral, escopo, telas, status |
 | `requisitos.md` | RF01–RF51 com prioridade MoSCoW e sprint de back e front. RNF01–RNF11 com forma de verificação |
 | `regras-de-negocio.md` | RN01–RN37, todas validadas em 24/11 |
-| `cronograma.md` | v3.0: 17 sprints, previsão em 22/02/2027 e prazo final em 08/03/2027 |
+| `cronograma.md` | v4.0: 17 sprints, previsão e prazo final em 08/03/2027 (S17 é a única folga) |
 | `processo.md` | Scrum adaptado, Trello, DoR, DoD, Git, versões, ambientes, CI/CD, testes |
 | `api.md` | Contrato REST `/api/v1`, erros em Problem Details. Validado em 25/11 |
 | `tech-stack.md` | Ferramentas, motivos e registro de decisões |
@@ -115,32 +115,32 @@ Regras-chave:
 
 ---
 
-## Cronograma (resumo · v3.0 de 25/11/2026)
+## Cronograma (resumo · v4.0 de 13/12/2026)
 
-A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes foram antecipadas em 2 semanas. As datas são **previsão**. O **prazo final (08/03/2027) não muda**.
+A engenharia terminou antes, e a S05 começou em 25/11. A S06 atrasou e foi retomada em 14/12. Por isso, as sprints seguintes andaram 2 semanas. A previsão agora **coincide com o prazo final (08/03/2027)**, e a S17 é a única folga.
 
 | Sprint | Período | Entrega |
 |---|---|---|
 | S01–S04 | 09/11–25/11 | Engenharia ✔️ (protótipos, requisitos, regras, diagramas, dados, API, processo, Trello, ambiente, retrospectiva) |
-| **S05** | 25/11–29/11 (curta) | Spring Boot, PostgreSQL local, Flyway, CI, proteção da `main`, Swagger, API de Atributos |
-| S06 | 30/11–06/12 | JWT, isolamento por usuário, API de Hábitos |
-| S07 | 07/12–13/12 | API de Hobbies (e hábito a partir do hobby) e Perfil |
-| S08 | 14/12–20/12 | API de Blocos com data e concluído |
-| S09 | 21/12–27/12 (Natal) | Estatísticas, Caderno, conta e deploy no Railway, `v0.1.0`, retrospectiva |
-| S10 | 28/12–03/01 (Ano Novo) | React, conta e CI/CD no Cloudflare, login |
-| S11 | 04/01–10/01 | Telas de Atributos, Hábitos e Hobby |
-| S12 | 11/01–17/01 | Minha Semana, concluído e filtros |
-| S13 | 18/01–24/01 | Dashboard e Perfil |
-| S14 | 25/01–31/01 | Caderno, drag and drop, `v0.2.0`, retrospectiva |
-| S15 | 01/02–07/02 | QA, backup, monitoramento, README |
-| S16 | 08/02–14/02 (Carnaval) | Documentação final, apresentação, LinkedIn |
-| S17 | 15/02–21/02 | Buffer, escopo congelado, retrospectiva final |
-| 🎯 Previsão | 22/02/2027 | `v1.0.0` |
+| S05 | 25/11–05/12 | Spring Boot, PostgreSQL local, Flyway, Swagger, API de Atributos ✔️ (CI e proteção da `main` no backlog) |
+| **S06** | 30/11–06/12, retomada 14/12–20/12 | JWT, isolamento por usuário, API de Hábitos |
+| S07 | 21/12–27/12 (Natal) | API de Hobbies (e hábito a partir do hobby) e Perfil |
+| S08 | 28/12–03/01 (Ano Novo) | API de Blocos com data e concluído |
+| S09 | 04/01–10/01 | Estatísticas, Caderno, conta e deploy no Railway, `v0.1.0`, retrospectiva |
+| S10 | 11/01–17/01 | React, conta e CI/CD no Cloudflare, login |
+| S11 | 18/01–24/01 | Telas de Atributos, Hábitos e Hobby |
+| S12 | 25/01–31/01 | Minha Semana, concluído e filtros |
+| S13 | 01/02–07/02 | Dashboard e Perfil |
+| S14 | 08/02–14/02 (Carnaval) | Caderno, drag and drop, `v0.2.0`, retrospectiva |
+| S15 | 15/02–21/02 | QA, backup, monitoramento, README |
+| S16 | 22/02–28/02 | Documentação final, apresentação, LinkedIn |
+| S17 | 01/03–07/03 | Buffer, escopo congelado, retrospectiva final |
+| 🎯 Previsão | 08/03/2027 | `v1.0.0` |
 | ⏰ Prazo final | 08/03/2027 | Limite fixo |
 
 ---
 
-## Status atual (05/12/2026 · S06 em andamento · Fase 2 — Back-end)
+## Status atual (15/12/2026 · S06 em andamento · Fase 2 — Back-end)
 
 ### Fase 1 concluída (S01–S04)
 - [x] Repositório, Acelera Hub, tech stack, documentação inicial
@@ -169,11 +169,11 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 ### S06 em andamento (começou em 05/12)
 - [x] Cadastro e login com Spring Security + JWT (RF01, RF02, RF05; RN04–RN08, RN29): migration V2 (caderno e divisória "Geral"), senha em BCrypt, token HS256 de 24h com a chave em `JWT_SECRET`, 401 genérico no login, rotas protegidas, CORS restrito e Swagger com Authorize. 52 testes (com integração no `orion_test`). Testado no Swagger com o banco de dev. PR #5 mergeado (05/12)
 - [x] Isolamento por usuário (RNF03, RN01): o `UsuarioLogado` lê o usuário do token (PR #5) e o `IsolamentoIntegracaoTest` prova, no `orion_test`, que o usuário B recebe 404 ao ler, editar e apagar o atributo do usuário A, não o vê na lista e não altera nada. 53 testes (06/12)
-- [ ] API de Hábitos (RF21–RF26): Kalebe coda, com aula e revisão
+- [ ] API de Hábitos (RF21–RF26): Kalebe coda, com aula e revisão. Feito: migration V3, entidade `Habito`, `HabitoRepository` e `HabitoService` com adicionar, listar, buscar, editar, excluir e ativar/desativar, atributos só do usuário (RN01, RN13, RN14) (08/12). DTOs (`HabitoRequest`, `HabitoResponse`, `AtivoRequest`, `HobbyOrigemResponse`), filtro `?ativo=`, `HabitoController` com GET, POST, PUT, DELETE e PATCH `/{id}/ativo`, `@EntityGraph` nos atributos (evita N+1 e `LazyInitializationException`, open-in-view desligado) e pasta "Hábitos (S06)" na coleção do Postman, com as 14 requisições testadas na API de dev (15/12). Testes: `HabitoServiceTest` (13, RN01, RN13, RN14, RN15), `HabitoIntegracaoTest` (RN12 pelo `ON DELETE CASCADE` e RN13 no banco) e hábitos no `IsolamentoIntegracaoTest`. 70 testes passando (15/12). Falta: o PR para a `main`
 
 ### Próximo passo
-- Começar a API de Hábitos (e incluir hábitos no `IsolamentoIntegracaoTest`)
-- Recalcular o cronograma com o que sobrar da S06. O prazo final (08/03/2027) não muda
+- Abrir o PR `feat/s06-api-habitos` → `main`, mergear e fechar a S06 (review e mover o card)
+- Depois, S07 (21/12–27/12): API de Hobbies e hábito a partir do hobby (RF27–RF32, RF51) e Perfil
 
 ---
 
@@ -193,4 +193,5 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 | 05/12/2026 | JWT com o resource server do Spring Security (Nimbus, HS256), sem filtro próprio. Usuário de cada requisição vem do `sub` do token |
 | 05/12/2026 | Commits e PRs do Orion só no nome do Kalebe, sem coautoria do Claude |
 | 25/11/2026 | Engenharia concluída antes. S05 começa em 25/11, sprints antecipadas em 2 semanas. Previsão da release em 22/02/2027, prazo final mantido em 08/03/2027 |
+| 13/12/2026 | Cronograma v4.0: S06 retomada em 14/12, sprints seguintes andam 2 semanas sem encurtar. Previsão = prazo final (08/03/2027), com a S17 como única folga |
 | 27/11/2026 | Protótipos das telas feitos em HTML, CSS e JS (`prototipos/`) com o Claude Code e skills de UI/UX, no lugar do Figma |

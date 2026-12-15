@@ -65,3 +65,15 @@ Linha do tempo do que já foi estudado. Cada assunto aponta para o arquivo onde 
 | O fluxo completo em 5 passos | Cadastro → login → crachá → porteiro → de quem é | [seguranca-jwt.md](seguranca-jwt.md#-o-fluxo-completo-em-5-passos-minha-autoexplicação) |
 | Glossário de segurança | JWT, BCrypt, token, hash, claim, Bearer... em uma linha cada | [glossario.md](glossario.md) |
 | CORS em entrevista | O que é, por que existe, "funciona no Postman e falha no navegador", como resolver | [seguranca-jwt.md](seguranca-jwt.md#cors) |
+
+## S06 · 08/12/2026 — HabitoService
+
+| Assunto | Em uma linha | Onde |
+|---|---|---|
+| 404 × 409 | 404: não existe ou é de outro usuário (RN01). 409: é seu, mas quebra uma regra | [spring-boot.md](spring-boot.md#códigos-de-status-http) |
+| Receita do service | Buscar → validar → alterar → salvar/devolver | [spring-boot.md](spring-boot.md#service-e-injeção-de-dependência) |
+| Converter ids em entidades | `Set` vazio → `for` que busca cada id do usuário (404 se faltar) → devolver | [erros-que-cometi.md](erros-que-cometi.md#s06--08122026--habitoservice) |
+| Dois repositórios no construtor | O service pede o que precisa e o Spring entrega os dois | [spring-boot.md](spring-boot.md#service-e-injeção-de-dependência) |
+| `save` só no novo | Objeto vindo do banco é salvo pelo dirty checking | [spring-boot.md](spring-boot.md#transactional) |
+| `boolean` × `Boolean` | Primitivo: só true/false. Objeto: aceita `null` = "sem filtro" | [java-basico.md](java-basico.md#tipos-primitivos-e-classes) |
+| Ler erro do compilador | `[linha,coluna]`, `symbol` e `location`. Use `clean compile` para ter certeza | [ferramentas.md](ferramentas.md) |

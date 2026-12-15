@@ -43,3 +43,16 @@ O que eu errei codando e a forma certa. Releia de vez em quando: os mesmos erros
 | "O porteiro só roda no login" | O `SecurityConfig` roda em **toda** requisição. Cadastro e login passam porque estão na lista de rotas livres |
 | "A API sabe que o token era do usuário 2" | A API não guarda tokens. Ela percebe que a **assinatura não bate** com o conteúdo alterado |
 | "Token do dia" | O token vale **24 horas a partir do login** (`exp`), não até o fim do dia |
+
+## S06 · 08/12/2026 — HabitoService
+
+| Erro | Errado | Certo | Por quê |
+|---|---|---|---|
+| Achar que recurso de outro usuário é 409 | "Atributo de outro usuário dá 409" | **404** (`RecursoNaoEncontradoException`) | RN01: o recurso de outro usuário "não existe" para você. Responder diferente deixaria descobrir quais ids existem. 409 é só para regra quebrada em recurso seu |
+| `if` e `for` soltos na classe | `for (...) { ... }` direto no corpo da classe | Dentro de um método, com assinatura, `Set` vazio e `return` | Em Java, comando só existe dentro de método. Sem a assinatura, o `for` não sabe o que são `ids` e `usuario` |
+| Ponto no lugar da vírgula | `...IdNot(usuario, nomeLimpo.id)` | `...IdNot(usuario, nomeLimpo, id)` | Ponto = "pegue algo de dentro de". Vírgula = separa argumentos |
+| Nome de método diferente do chamado | `bucarDoUsuarios` / `limparNome` | `buscarDoUsuario` / `limparNomeHabito` | `cannot find symbol` quase sempre é nome digitado errado |
+| Singular × plural | `atributo.add(atributo)` | `atributos.add(atributo)` | `atributos` é o `Set` (o saco). `atributo` é um item |
+| Chamar método do objeto no repositório | `habitoRepository.setAtivo(ativo)` | `habito.setAtivo(ativo)` | O repositório só busca e grava. Quem tem os campos é o objeto. O erro avisa: `location: variable habitoRepository` |
+| Passar ids onde se espera objetos | `habito.trocarAtributos(atributoIds)` | `trocarAtributos(buscarAtributosDoUsuario(atributoIds, usuario))` | `trocarAtributos` recebe `Set<Atributo>`. Ids são números e precisam ser convertidos (e filtrados pelo usuário) |
+| `save()` desnecessário no editar | `return habitoRepository.save(habito);` | `return habito;` | Dirty checking: o objeto veio do banco dentro do `@Transactional`, e o Hibernate grava sozinho. `save` só para objeto novo (`new`) |
