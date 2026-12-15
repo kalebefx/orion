@@ -1,6 +1,6 @@
 # CLAUDE.md — Projeto Orion
 
-Contexto do projeto para qualquer sessão de desenvolvimento. Atualizado em 05/12/2026.
+Contexto do projeto para qualquer sessão de desenvolvimento. Atualizado em 08/12/2026.
 
 ---
 
@@ -140,7 +140,7 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 
 ---
 
-## Status atual (05/12/2026 · S06 em andamento · Fase 2 — Back-end)
+## Status atual (08/12/2026 · S06 em andamento · Fase 2 — Back-end)
 
 ### Fase 1 concluída (S01–S04)
 - [x] Repositório, Acelera Hub, tech stack, documentação inicial
@@ -169,10 +169,10 @@ A engenharia terminou antes. A S05 começou em 25/11, e as sprints seguintes for
 ### S06 em andamento (começou em 05/12)
 - [x] Cadastro e login com Spring Security + JWT (RF01, RF02, RF05; RN04–RN08, RN29): migration V2 (caderno e divisória "Geral"), senha em BCrypt, token HS256 de 24h com a chave em `JWT_SECRET`, 401 genérico no login, rotas protegidas, CORS restrito e Swagger com Authorize. 52 testes (com integração no `orion_test`). Testado no Swagger com o banco de dev. PR #5 mergeado (05/12)
 - [x] Isolamento por usuário (RNF03, RN01): o `UsuarioLogado` lê o usuário do token (PR #5) e o `IsolamentoIntegracaoTest` prova, no `orion_test`, que o usuário B recebe 404 ao ler, editar e apagar o atributo do usuário A, não o vê na lista e não altera nada. 53 testes (06/12)
-- [ ] API de Hábitos (RF21–RF26): Kalebe coda, com aula e revisão
+- [ ] API de Hábitos (RF21–RF26): Kalebe coda, com aula e revisão. Feito: migration V3, entidade `Habito`, `HabitoRepository` e `HabitoService` com adicionar, listar, buscar, editar, excluir e ativar/desativar, atributos só do usuário (RN01, RN13, RN14) (08/12). Falta: filtro `?ativo=` no listar, Javadocs com RN, DTOs, `HabitoController`, testes de cada RN (inclusive RN12 pelo `ON DELETE CASCADE`), hábitos no `IsolamentoIntegracaoTest` e coleção do Postman. O card venceu em 07/12
 
 ### Próximo passo
-- Começar a API de Hábitos (e incluir hábitos no `IsolamentoIntegracaoTest`)
+- Continuar a API de Hábitos: filtro `?ativo=`, DTOs, controller e testes (e incluir hábitos no `IsolamentoIntegracaoTest`)
 - Recalcular o cronograma com o que sobrar da S06. O prazo final (08/03/2027) não muda
 
 ---

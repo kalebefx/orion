@@ -101,11 +101,14 @@ O Java tem tipos **primitivos** (minúsculos) e as **classes** equivalentes (mai
 | `int` | `Integer` | Mesma ideia |
 | `char` | `String` | `char` guarda **uma** letra (`'#'`). `String` guarda um texto (`"#FF5733"`) |
 | `double` | `BigDecimal` | `double` arredonda (0.1 + 0.2 = 0.30000000000000004). `BigDecimal` é exato |
+| `boolean` | `Boolean` | `boolean` é só `true` ou `false`. `Boolean` também pode ser `null` |
 
 No Orion:
 - **`Long id`**: fica `null` até o banco gerar, e é assim que o JPA sabe que o objeto ainda não foi salvo.
 - **`String cor`**: a cor tem 7 caracteres.
 - **`BigDecimal metaHorasSemanais`**: 7.5 horas tem que ser exatamente 7.5.
+- **`boolean ativo`** no `alterarAtivo`: "ativo = nulo" não faz sentido, e o primitivo impede isso.
+- **`Boolean ativo`** no filtro `?ativo=` do listar: o `null` é útil e quer dizer "não mandaram filtro" (três estados: todos, só ativos, só desativados).
 
 ### Declarar uma variável com o resultado de um método (método fábrica)
 Leia **da direita para a esquerda**: o lado direito cria o objeto, e o `=` guarda na variável.

@@ -98,6 +98,24 @@ Mesmas rotas para `/habitos` e `/hobbies`.
 
 O hábito devolve também `hobbyOrigem: { id, nome } \| null`.
 
+Resposta de um hábito (o hobby tem o mesmo formato, sem `hobbyOrigem`). Os atributos vêm completos, no mesmo formato de `/atributos`, para o front mostrar as etiquetas com nome e cor sem outra chamada (decidido em 08/12/2026):
+
+```json
+{
+  "id": 5,
+  "nome": "Correr",
+  "ativo": true,
+  "atributos": [
+    { "id": 3, "nome": "Saúde", "cor": "#22C55E", "metaHorasSemanais": 5.0 }
+  ],
+  "hobbyOrigem": null
+}
+```
+
+- Sem atributos, `atributos` vem como lista vazia (`[]`), nunca `null` (RN13).
+- `atributoIds` é obrigatório no POST e no PUT, mas pode ser vazio (`[]`). Sem o campo, responde 400.
+- Um id de atributo que não existe ou é de outro usuário responde 404 (RN01).
+
 ### Blocos — S08
 
 A semana não é um recurso. O front pede os blocos do intervalo de datas que está mostrando (RN18).

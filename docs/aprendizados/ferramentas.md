@@ -7,6 +7,7 @@
 | Comando | Faz |
 |---|---|
 | `.\mvnw.cmd compile` | Compila. Mostra erros de digitação e de tipo |
+| `.\mvnw.cmd clean compile` | Apaga a `target/` e compila **tudo** do zero. Use quando quiser ter certeza: o `compile` sozinho às vezes acha que nada mudou e diz OK com erro no código (aconteceu em 08/12) |
 | `.\mvnw.cmd test` | Compila e roda os testes. Também confere se as entidades batem com o banco |
 | `.\mvnw.cmd spring-boot:run` | Sobe a API em `http://localhost:8080/api/v1` |
 
@@ -28,6 +29,8 @@ Procure as linhas `[ERROR]` com o caminho de um arquivo `.java`. O resto (Help, 
 | `';' expected` / `'(' expected` | Esperava um ponto e vírgula / um parêntese |
 | `annotation interface not applicable to this kind of declaration` | A anotação está num lugar onde não pode ficar |
 | `annotation values must be of the form 'name=value'` | Faltou o nome de um valor da anotação |
+| `cannot find symbol` + `symbol: method x(...)` | Não achou esse nome. Quase sempre é nome digitado errado ou método chamado no objeto errado |
+| `location: variable habitoRepository` | **Onde** ele procurou. Se o método é do objeto (`habito.setAtivo`) e ele procurou no repositório, a chamada está no lugar errado |
 | `Schema validation: wrong column type ... in column [x]` | A entidade não bate com a tabela (aparece no `test` ou ao subir a API) |
 
 **Um erro de digitação pode gerar vários em cascata.** Corrija sempre o **primeiro** e compile de novo.

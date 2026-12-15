@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Orion API",
-    "description": "Coleção da API do Orion. Ordem: Health → Autenticação (cadastro e login guardam o token) → Atributos. A coleção manda o token sozinha (aba Authorization da coleção: Bearer {{token}}). Para testar de novo do zero, troque a variável email.",
+    "description": "Coleção da API do Orion. Ordem: Health → Autenticação (cadastro e login guardam o token) → Atributos → Hábitos. A coleção manda o token sozinha (aba Authorization da coleção: Bearer {{token}}). Para testar de novo do zero, troque a variável email.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -20,6 +20,14 @@
     {
       "key": "email",
       "value": "kalebe@orion.dev"
+    },
+    {
+      "key": "habitoId",
+      "value": ""
+    },
+    {
+      "key": "habitoNome",
+      "value": ""
     }
   ],
   "item": [
@@ -296,6 +304,228 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/atributos/{{atributoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hábitos (S06)",
+      "item": [
+        {
+          "name": "Preparar: cria um atributo para os hábitos → 201",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/atributos",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Leitura {{$timestamp}}\",\n  \"metaHorasSemanais\": 5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guarda o id em {{atributoId}} para os hábitos usarem.",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('atributoId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar hábito (RF22) → 201",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/habitos",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ler 20 páginas {{$timestamp}}\",\n  \"atributoIds\": [{{atributoId}}]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guarda o id e o nome para as próximas requisições.",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('habitoId', pm.response.json().id);",
+                  "  pm.collectionVariables.set('habitoNome', pm.response.json().nome);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar com nome duplicado (RN13) → 409",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/habitos",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"{{habitoNome}}\",\n  \"atributoIds\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Criar com dados inválidos (RN13) → 400",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/habitos",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"\",\n  \"atributoIds\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Criar com atributo inexistente (RN01) → 404",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/habitos",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Hábito com atributo fantasma\",\n  \"atributoIds\": [999999]\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar hábitos (RF21)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/habitos"
+          }
+        },
+        {
+          "name": "Listar só os ativos (RF21) → 200",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/habitos?ativo=true"
+          }
+        },
+        {
+          "name": "Desativar hábito (RF26) → 200",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/habitos/{{habitoId}}/ativo",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ativo\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar só os inativos (RF21) → 200",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/habitos?ativo=false"
+          }
+        },
+        {
+          "name": "Ativar hábito (RF25) → 200",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/habitos/{{habitoId}}/ativo",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ativo\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Ativar sem o campo ativo → 400",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/habitos/{{habitoId}}/ativo",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Editar hábito (RF23) → 200",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/habitos/{{habitoId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ler 30 páginas {{$timestamp}}\",\n  \"atributoIds\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Excluir hábito (RF24) → 204",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/habitos/{{habitoId}}"
+          }
+        },
+        {
+          "name": "Excluir de novo: hábito inexistente (RN01) → 404",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/habitos/{{habitoId}}"
           }
         }
       ]
