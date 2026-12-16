@@ -15,6 +15,11 @@ import com.kalebe.orion.exception.RegraNegocioException;
 import com.kalebe.orion.repository.AtributoRepository;
 import com.kalebe.orion.repository.HobbyRepository;
 
+/**
+ * Regras de negócio dos hobbies (RN01, RN13, RN14, RN15, RN17).
+ * Mesmo desenho do HabitoService. Criar um hábito a partir do hobby (RN17) fica no
+ * HabitoService, porque o resultado é um hábito e usa as regras de hábito (RN13).
+ */
 @Service
 @Transactional
 public class HobbyService {
@@ -27,7 +32,7 @@ public class HobbyService {
         this.atributoRepository = atributoRepository;
     }
 
-    public Hobby adicionarHobby(Usuario usuario, String nome, Set<Long> atributosIds) {
+    public Hobby adicionarHobby(Usuario usuario, String nome, Set<Long> atributoIds) {
         String nomeLimpo = limparNomeHobby(nome);
 
         if (hobbyRepository.existsByUsuarioAndNomeIgnoreCase(usuario, nomeLimpo)) {
@@ -36,19 +41,25 @@ public class HobbyService {
 
         Hobby hobby = new Hobby(usuario, nomeLimpo);
 
-        hobby.trocarAtributos(buscarAtributosDoUsuario(atributosIds, usuario));
+        hobby.trocarAtributos(buscarAtributosDoUsuario(atributoIds, usuario));
 
         return hobbyRepository.save(hobby);
     }
 
+    /** RN13: remove os espaços do começo e do fim antes de salvar. */
     private String limparNomeHobby(String nome) {
         return nome.strip();
     }
 
+    /** RN13: nome único por usuário, ignorando maiúsculas e minúsculas. */
     private RegraNegocioException nomeDuplicado(String nome) {
         return new RegraNegocioException("RN13", "Já existe um hobby chamado '" + nome + "'.");
     }
 
+    /**
+     * RN01: transforma os ids em atributos, só entre os do usuário. Id de outro
+     * usuário → 404.
+     */
     private Set<Atributo> buscarAtributosDoUsuario(Set<Long> ids, Usuario usuario) {
         Set<Atributo> atributos = new HashSet<>();
 
@@ -87,20 +98,23 @@ public class HobbyService {
         hobby.setNome(nomeLimpo);
         hobby.trocarAtributos(atributos);
 
+        // Sem save(): dentro do @Transactional, o Hibernate grava sozinho o que mudou (dirty checking).
         return hobby;
-
     }
 
+    /** RN01: busca o hobby só entre os do usuário. De outro usuário → 404. */
     private Hobby buscarDoUsuario(Long id, Usuario usuario) {
         return hobbyRepository.findByIdAndUsuario(id, usuario)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Hobby não encontrado."));
     }
 
+    /** RN17: os hábitos que vieram deste hobby continuam e só perdem a origem (ON DELETE SET NULL). */
     public void excluirHobby(Long id, Usuario usuario) {
         Hobby hobby = buscarDoUsuario(id, usuario);
         hobbyRepository.delete(hobby);
     }
 
+    /** RN15: hobby desativado não pode originar hábitos novos. */
     public Hobby alterarAtivo(Long id, Usuario usuario, boolean ativo) {
         Hobby hobby = buscarDoUsuario(id, usuario);
         hobby.setAtivo(ativo);
