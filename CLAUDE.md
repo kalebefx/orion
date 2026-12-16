@@ -140,7 +140,7 @@ A engenharia terminou antes, e a S05 começou em 25/11. A S06 atrasou e foi reto
 
 ---
 
-## Status atual (15/12/2026 · S06 concluída, S07 a começar · Fase 2 — Back-end)
+## Status atual (16/12/2026 · S07 em andamento · Fase 2 — Back-end)
 
 ### Fase 1 concluída (S01–S04)
 - [x] Repositório, Acelera Hub, tech stack, documentação inicial
@@ -171,12 +171,13 @@ A engenharia terminou antes, e a S05 começou em 25/11. A S06 atrasou e foi reto
 - [x] Isolamento por usuário (RNF03, RN01): o `UsuarioLogado` lê o usuário do token (PR #5) e o `IsolamentoIntegracaoTest` prova, no `orion_test`, que o usuário B recebe 404 ao ler, editar e apagar o atributo do usuário A, não o vê na lista e não altera nada. 53 testes (06/12)
 - [x] API de Hábitos (RF21–RF26): Kalebe coda, com aula e revisão. Feito: migration V3, entidade `Habito`, `HabitoRepository` e `HabitoService` com adicionar, listar, buscar, editar, excluir e ativar/desativar, atributos só do usuário (RN01, RN13, RN14) (08/12). DTOs (`HabitoRequest`, `HabitoResponse`, `AtivoRequest`, `HobbyOrigemResponse`), filtro `?ativo=`, `HabitoController` com GET, POST, PUT, DELETE e PATCH `/{id}/ativo`, `@EntityGraph` nos atributos (evita N+1 e `LazyInitializationException`, open-in-view desligado) e pasta "Hábitos (S06)" na coleção do Postman, com as 14 requisições testadas na API de dev (15/12). Testes: `HabitoServiceTest` (13, RN01, RN13, RN14, RN15), `HabitoIntegracaoTest` (RN12 pelo `ON DELETE CASCADE` e RN13 no banco) e hábitos no `IsolamentoIntegracaoTest`. 70 testes passando. PR #10 mergeado (15/12)
 
-### S07 a começar (21/12–27/12, Natal · pode começar antes)
-- [ ] API de Hobbies e hábito a partir do hobby (RF27–RF32, RF51; RN12–RN15, RN17): branch `feat/s07-api-hobbies` já criada. Card em "Em andamento"
+### S07 em andamento (21/12–27/12, Natal · começou antes, em 16/12)
+- [x] API de Hobbies e hábito a partir do hobby (RF27–RF32, RF51; RN12–RN15, RN17): Kalebe fez a migration V4 (`hobby`, `hobby_atributo`, `habito.hobby_origem_id` com `ON DELETE SET NULL`), a entidade `Hobby`, o repository com `@EntityGraph`, o service e os DTOs. Com o Claude: revisão, `HobbyController`, `POST /hobbies/{id}/habitos` (`HabitoService.criarAPartirDoHobby`, cópia dos atributos, hobby desativado → 409 RN15), `hobbyOrigem` no `Habito` e no `HabitoResponse`, contagem de hábitos e hobbies no `GET /atributos/{id}` (RN12), pasta "Hobbies (S07)" no Postman. Testes: `HobbyServiceTest` (13), RN17 no `HabitoServiceTest` (+4), `HobbyIntegracaoTest` (10) e hobbies no `IsolamentoIntegracaoTest` (+2). 99 testes passando (16/12)
 - [ ] API de Perfil e preferências (RF40–RF42, RF44–RF47, RF49)
 
 ### Próximo passo
-- **API de Hobbies**, no mesmo padrão da de Hábitos: migration V4 (`hobby`, `hobby_atributo` e `habito.hobby_origem_id`), entidade `Hobby`, repository com `@EntityGraph`, service, DTOs, controller `/hobbies` (o mesmo contrato de `/habitos`), `POST /hobbies/{id}/habitos` (RN17: copia os atributos, hobby desativado não origina), preencher o `hobbyOrigem` no `HabitoResponse`, testes de cada RN e pasta no Postman
+- **API de Perfil e preferências** (RF40–RF42, RF44–RF47, RF49), segundo card da S07
+- Testar a pasta "Hobbies (S07)" do Postman na API de dev
 
 ---
 

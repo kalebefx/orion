@@ -28,6 +28,14 @@
     {
       "key": "habitoNome",
       "value": ""
+    },
+    {
+      "key": "hobbyId",
+      "value": ""
+    },
+    {
+      "key": "hobbyNome",
+      "value": ""
     }
   ],
   "item": [
@@ -526,6 +534,271 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/habitos/{{habitoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hobbies (S07)",
+      "item": [
+        {
+          "name": "Preparar: cria um atributo para os hobbies → 201",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/atributos",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Música {{$timestamp}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guarda o id do atributo para os hobbies.",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('atributoId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar hobby (RF28) → 201",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hobbies",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Violão {{$timestamp}}\",\n  \"atributoIds\": [{{atributoId}}]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guarda o id e o nome para as próximas requisições.",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('hobbyId', pm.response.json().id);",
+                  "  pm.collectionVariables.set('hobbyNome', pm.response.json().nome);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar com nome duplicado (RN13) → 409",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hobbies",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"{{hobbyNome}}\",\n  \"atributoIds\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Criar com dados inválidos (RN13) → 400",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hobbies",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"   \"\n}"
+            }
+          }
+        },
+        {
+          "name": "Criar com atributo inexistente (RN01) → 404",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hobbies",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Xadrez {{$timestamp}}\",\n  \"atributoIds\": [999999]\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar hobbies (RF27)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hobbies"
+          }
+        },
+        {
+          "name": "Listar só os ativos (RF27) → 200",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hobbies?ativo=true"
+          }
+        },
+        {
+          "name": "Criar hábito a partir do hobby (RF51, RN17) → 201",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hobbies/{{hobbyId}}/habitos",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Praticar violão {{$timestamp}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// O hábito vem com os atributos copiados do hobby e o hobbyOrigem preenchido.",
+                  "pm.test('hobbyOrigem preenchido', () => pm.expect(pm.response.json().hobbyOrigem.id).to.eql(pm.collectionVariables.get('hobbyId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalhe do atributo conta os vínculos (RN12) → 200",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/atributos/{{atributoId}}"
+          }
+        },
+        {
+          "name": "Desativar hobby (RF32) → 200",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/hobbies/{{hobbyId}}/ativo",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ativo\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Hobby desativado não origina hábito (RN15) → 409",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hobbies/{{hobbyId}}/habitos",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Aula de violão {{$timestamp}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar só os inativos (RF27) → 200",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hobbies?ativo=false"
+          }
+        },
+        {
+          "name": "Ativar hobby (RF31) → 200",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/hobbies/{{hobbyId}}/ativo",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ativo\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Editar hobby (RF29) → 200",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/hobbies/{{hobbyId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"{{hobbyNome}} (editado)\",\n  \"atributoIds\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Excluir hobby (RF30) → 204",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/hobbies/{{hobbyId}}"
+          }
+        },
+        {
+          "name": "Hábitos continuam, sem a origem (RN17) → 200",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/habitos"
+          }
+        },
+        {
+          "name": "Excluir de novo: hobby inexistente (RN01) → 404",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/hobbies/{{hobbyId}}"
           }
         }
       ]
