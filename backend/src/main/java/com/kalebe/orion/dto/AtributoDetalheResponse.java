@@ -8,8 +8,7 @@ import com.kalebe.orion.domain.Atributo;
  * GET /atributos/{id}: o atributo e quantos hábitos, hobbies e blocos estão ligados a ele.
  * O front usa as contagens na confirmação antes de excluir (RN12).
  *
- * Até as tabelas de ligação existirem (hábitos na S06, hobbies na S07, blocos na S08),
- * as contagens são 0.
+ * Hábitos e hobbies já são contados. Os blocos ficam em 0 até a S08.
  */
 public record AtributoDetalheResponse(
         Long id,
@@ -20,12 +19,14 @@ public record AtributoDetalheResponse(
         long hobbiesVinculados,
         long blocosVinculados) {
 
-    public static AtributoDetalheResponse de(Atributo atributo) {
+    public static AtributoDetalheResponse de(Atributo atributo, long habitosVinculados, long hobbiesVinculados) {
         return new AtributoDetalheResponse(
                 atributo.getId(),
                 atributo.getNome(),
                 atributo.getCor(),
                 atributo.getMetaHorasSemanais(),
-                0, 0, 0);
+                habitosVinculados,
+                hobbiesVinculados,
+                0); // TODO S08: contar os blocos
     }
 }

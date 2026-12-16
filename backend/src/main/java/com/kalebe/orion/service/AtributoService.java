@@ -11,6 +11,8 @@ import com.kalebe.orion.domain.Usuario;
 import com.kalebe.orion.exception.RecursoNaoEncontradoException;
 import com.kalebe.orion.exception.RegraNegocioException;
 import com.kalebe.orion.repository.AtributoRepository;
+import com.kalebe.orion.repository.HabitoRepository;
+import com.kalebe.orion.repository.HobbyRepository;
 
 /**
  * Regras de negócio dos atributos (RN01, RN02, RN03, RN10, RN12).
@@ -26,9 +28,14 @@ public class AtributoService {
             "#7B5CC4", "#1F8A9E", "#8A6D3B", "#5B6B7F");
 
     private final AtributoRepository atributoRepository;
+    private final HabitoRepository habitoRepository;
+    private final HobbyRepository hobbyRepository;
 
-    public AtributoService(AtributoRepository atributoRepository) {
+    public AtributoService(AtributoRepository atributoRepository, HabitoRepository habitoRepository,
+            HobbyRepository hobbyRepository) {
         this.atributoRepository = atributoRepository;
+        this.habitoRepository = habitoRepository;
+        this.hobbyRepository = hobbyRepository;
     }
 
     public Atributo adicionarAtributo(Usuario usuario, String nome, String cor, BigDecimal metaHorasSemanais) {
@@ -54,6 +61,18 @@ public class AtributoService {
     @Transactional(readOnly = true)
     public Atributo buscarAtributoPorId(Long id, Usuario usuario) {
         return buscarDoUsuario(id, usuario);
+    }
+
+    /** RN12: quantos hábitos perdem o vínculo se o atributo for excluído. */
+    @Transactional(readOnly = true)
+    public long contarHabitosVinculados(Atributo atributo) {
+        return habitoRepository.countByAtributosContaining(atributo);
+    }
+
+    /** RN12: quantos hobbies perdem o vínculo se o atributo for excluído. */
+    @Transactional(readOnly = true)
+    public long contarHobbiesVinculados(Atributo atributo) {
+        return hobbyRepository.countByAtributosContaining(atributo);
     }
 
     public Atributo editarAtributo(Long id, Usuario usuario, String nome, String cor, BigDecimal metaHorasSemanais) {

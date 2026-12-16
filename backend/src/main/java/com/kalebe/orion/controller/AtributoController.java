@@ -67,7 +67,10 @@ public class AtributoController {
     @GetMapping("/{id}")
     @Operation(summary = "Detalhe do atributo, com a contagem de vínculos (RF17, RN12)")
     public AtributoDetalheResponse buscar(@PathVariable Long id) {
-        return AtributoDetalheResponse.de(atributoService.buscarAtributoPorId(id, usuarioLogado.atual()));
+        Atributo atributo = atributoService.buscarAtributoPorId(id, usuarioLogado.atual());
+        return AtributoDetalheResponse.de(atributo,
+                atributoService.contarHabitosVinculados(atributo),
+                atributoService.contarHobbiesVinculados(atributo));
     }
 
     @PutMapping("/{id}")
