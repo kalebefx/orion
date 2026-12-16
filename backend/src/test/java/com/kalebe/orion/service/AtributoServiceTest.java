@@ -21,6 +21,8 @@ import com.kalebe.orion.domain.Usuario;
 import com.kalebe.orion.exception.RecursoNaoEncontradoException;
 import com.kalebe.orion.exception.RegraNegocioException;
 import com.kalebe.orion.repository.AtributoRepository;
+import com.kalebe.orion.repository.HabitoRepository;
+import com.kalebe.orion.repository.HobbyRepository;
 
 /**
  * Testes de unidade do AtributoService: o repository é um mock (falso),
@@ -31,6 +33,12 @@ class AtributoServiceTest {
 
     @Mock
     private AtributoRepository atributoRepository;
+
+    @Mock
+    private HabitoRepository habitoRepository;
+
+    @Mock
+    private HobbyRepository hobbyRepository;
 
     @InjectMocks
     private AtributoService atributoService;

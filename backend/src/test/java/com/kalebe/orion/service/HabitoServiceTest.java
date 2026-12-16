@@ -19,11 +19,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.kalebe.orion.domain.Atributo;
 import com.kalebe.orion.domain.Habito;
+import com.kalebe.orion.domain.Hobby;
 import com.kalebe.orion.domain.Usuario;
 import com.kalebe.orion.exception.RecursoNaoEncontradoException;
 import com.kalebe.orion.exception.RegraNegocioException;
 import com.kalebe.orion.repository.AtributoRepository;
 import com.kalebe.orion.repository.HabitoRepository;
+import com.kalebe.orion.repository.HobbyRepository;
 
 /**
  * Testes de unidade do HabitoService: os repositories são mocks (falsos),
@@ -37,6 +39,9 @@ class HabitoServiceTest {
 
     @Mock
     private AtributoRepository atributoRepository;
+
+    @Mock
+    private HobbyRepository hobbyRepository;
 
     @InjectMocks
     private HabitoService habitoService;
@@ -187,5 +192,58 @@ class HabitoServiceTest {
         assertThatThrownBy(() -> habitoService.excluirHabito(7L, usuario))
                 .isInstanceOf(RecursoNaoEncontradoException.class);
         verify(habitoRepository, never()).delete(any());
+    }
+
+    // ---------- RN17: hábito a partir do hobby ----------
+
+    @Test
+    void deveCriarHabitoComUmaCopiaDosAtributosDoHobby_RN17() {
+        saveDevolveOProprioHabito();
+        Hobby violao = new Hobby(usuario, "Violão");
+        violao.trocarAtributos(Set.of(saude));
+        when(hobbyRepository.findByIdAndUsuario(1L, usuario)).thenReturn(Optional.of(violao));
+
+        Habito habito = habitoService.criarAPartirDoHobby(1L, usuario, "  Praticar violão  ");
+
+        assertThat(habito.getNome()).isEqualTo("Praticar violão");
+        assertThat(habito.getAtributos()).containsExactly(saude);
+        assertThat(habito.getHobbyOrigem()).isSameAs(violao);
+        assertThat(habito.isAtivo()).isTrue();
+
+        // É uma cópia: mexer nos atributos do hábito não muda os do hobby.
+        habito.trocarAtributos(Set.of());
+        assertThat(violao.getAtributos()).containsExactly(saude);
+    }
+
+    @Test
+    void naoDeveCriarHabitoAPartirDeHobbyDesativado_RN15() {
+        Hobby violao = new Hobby(usuario, "Violão");
+        violao.setAtivo(false);
+        when(hobbyRepository.findByIdAndUsuario(1L, usuario)).thenReturn(Optional.of(violao));
+
+        assertThatThrownBy(() -> habitoService.criarAPartirDoHobby(1L, usuario, "Praticar violão"))
+                .isInstanceOf(RegraNegocioException.class)
+                .extracting("regra").isEqualTo("RN15");
+        verify(habitoRepository, never()).save(any());
+    }
+
+    @Test
+    void deveRecusarNomeDuplicadoAoCriarAPartirDoHobby_RN13() {
+        when(hobbyRepository.findByIdAndUsuario(1L, usuario)).thenReturn(Optional.of(new Hobby(usuario, "Violão")));
+        when(habitoRepository.existsByUsuarioAndNomeIgnoreCase(usuario, "Praticar violão")).thenReturn(true);
+
+        assertThatThrownBy(() -> habitoService.criarAPartirDoHobby(1L, usuario, "Praticar violão"))
+                .isInstanceOf(RegraNegocioException.class)
+                .extracting("regra").isEqualTo("RN13");
+        verify(habitoRepository, never()).save(any());
+    }
+
+    @Test
+    void naoDeveCriarHabitoAPartirDeHobbyDeOutroUsuario_RN01() {
+        when(hobbyRepository.findByIdAndUsuario(9L, usuario)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> habitoService.criarAPartirDoHobby(9L, usuario, "Praticar violão"))
+                .isInstanceOf(RecursoNaoEncontradoException.class);
+        verify(habitoRepository, never()).save(any());
     }
 }

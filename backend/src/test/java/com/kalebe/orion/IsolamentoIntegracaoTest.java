@@ -162,4 +162,81 @@ class IsolamentoIntegracaoTest {
         mockMvc.perform(get("/habitos").header("Authorization", "Bearer " + tokenBruno))
                 .andExpect(jsonPath("$").isEmpty());
     }
+
+    @Test
+    void naoDeveLerEditarDesativarNemApagarHobbyDeOutroUsuario_RN01() throws Exception {
+        String tokenAna = cadastrarEEntrar();
+        String tokenBruno = cadastrarEEntrar();
+
+        String resposta = mockMvc.perform(post("/hobbies")
+                        .header("Authorization", "Bearer " + tokenAna)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Violão", "atributoIds": []}"""))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Number id = JsonPath.read(resposta, "$.id");
+
+        // O Bruno tenta editar, desativar, apagar e criar um hábito a partir do hobby da Ana: 404.
+        mockMvc.perform(put("/hobbies/" + id)
+                        .header("Authorization", "Bearer " + tokenBruno)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Invadido", "atributoIds": []}"""))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(patch("/hobbies/" + id + "/ativo")
+                        .header("Authorization", "Bearer " + tokenBruno)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"ativo": false}"""))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(post("/hobbies/" + id + "/habitos")
+                        .header("Authorization", "Bearer " + tokenBruno)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Praticar violão"}"""))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(delete("/hobbies/" + id).header("Authorization", "Bearer " + tokenBruno))
+                .andExpect(status().isNotFound());
+
+        // Na lista do Bruno, nada da Ana: nem o hobby, nem um hábito criado a partir dele.
+        mockMvc.perform(get("/hobbies").header("Authorization", "Bearer " + tokenBruno))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+        mockMvc.perform(get("/habitos").header("Authorization", "Bearer " + tokenBruno))
+                .andExpect(jsonPath("$").isEmpty());
+
+        // A Ana continua com o hobby intacto e ativo.
+        mockMvc.perform(get("/hobbies").header("Authorization", "Bearer " + tokenAna))
+                .andExpect(jsonPath("$[0].nome").value("Violão"))
+                .andExpect(jsonPath("$[0].ativo").value(true));
+    }
+
+    @Test
+    void naoDeveVincularAtributoDeOutroUsuarioAoHobby_RN01() throws Exception {
+        String tokenAna = cadastrarEEntrar();
+        String tokenBruno = cadastrarEEntrar();
+
+        String resposta = mockMvc.perform(post("/atributos")
+                        .header("Authorization", "Bearer " + tokenAna)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Saúde"}"""))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Number atributoDaAna = JsonPath.read(resposta, "$.id");
+
+        mockMvc.perform(post("/hobbies")
+                        .header("Authorization", "Bearer " + tokenBruno)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nome": "Violão", "atributoIds": [%s]}""".formatted(atributoDaAna)))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/hobbies").header("Authorization", "Bearer " + tokenBruno))
+                .andExpect(jsonPath("$").isEmpty());
+    }
 }
