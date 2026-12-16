@@ -54,7 +54,7 @@ Fora da v1.0.0: aba de IA (decidido em 24/11), painel admin, compartilhamento, c
 - **DevOps:** Git e GitHub (`kalebefx/orion`), GitHub Actions (CI, com serviço PostgreSQL), PostgreSQL 17 instalado no Windows (sem Docker), Railway (API e banco), Cloudflare Pages (front), monitor de uptime.
 - **Engenharia:** Trello, protótipos em HTML (feitos com o Claude Code e skills de UI/UX), draw.io, Mermaid, Postman.
 
-Ambiente na máquina (25/11): JDK 21 (Temurin) e Java 26, Maven 3.9, Node 24, git, Postman, PostgreSQL 17.12 (serviço `postgresql-x64-17`, porta padrão 5432, senha do `postgres` testada; o 18 antigo foi removido). Sem Docker, por decisão de 25/11. O `gh` CLI não está instalado.
+Ambiente na máquina (25/11): JDK 21 (Temurin) e Java 26, Maven 3.9, Node 24, git, Postman, PostgreSQL 17.12 (serviço `postgresql-x64-17`, porta padrão 5432, senha do `postgres` testada; o 18 antigo foi removido). Sem Docker, por decisão de 25/11. O `gh` CLI está instalado e logado na conta `kalebefx`.
 
 ---
 
@@ -123,8 +123,8 @@ A engenharia terminou antes, e a S05 começou em 25/11. A S06 atrasou e foi reto
 |---|---|---|
 | S01–S04 | 09/11–25/11 | Engenharia ✔️ (protótipos, requisitos, regras, diagramas, dados, API, processo, Trello, ambiente, retrospectiva) |
 | S05 | 25/11–05/12 | Spring Boot, PostgreSQL local, Flyway, Swagger, API de Atributos ✔️ (CI e proteção da `main` no backlog) |
-| **S06** | 30/11–06/12, retomada 14/12–20/12 | JWT, isolamento por usuário, API de Hábitos |
-| S07 | 21/12–27/12 (Natal) | API de Hobbies (e hábito a partir do hobby) e Perfil |
+| S06 | 30/11–06/12, retomada 14/12–15/12 | JWT, isolamento por usuário, API de Hábitos ✔️ |
+| **S07** | 21/12–27/12 (Natal) | API de Hobbies (e hábito a partir do hobby) e Perfil |
 | S08 | 28/12–03/01 (Ano Novo) | API de Blocos com data e concluído |
 | S09 | 04/01–10/01 | Estatísticas, Caderno, conta e deploy no Railway, `v0.1.0`, retrospectiva |
 | S10 | 11/01–17/01 | React, conta e CI/CD no Cloudflare, login |
@@ -140,7 +140,7 @@ A engenharia terminou antes, e a S05 começou em 25/11. A S06 atrasou e foi reto
 
 ---
 
-## Status atual (15/12/2026 · S06 em andamento · Fase 2 — Back-end)
+## Status atual (16/12/2026 · S07 em andamento · Fase 2 — Back-end)
 
 ### Fase 1 concluída (S01–S04)
 - [x] Repositório, Acelera Hub, tech stack, documentação inicial
@@ -166,14 +166,18 @@ A engenharia terminou antes, e a S05 começou em 25/11. A S06 atrasou e foi reto
 - [x] API de Atributos: migration V1, entidades `Usuario` e `Atributo`, CRUD de `/atributos` (RF17–RF20) com RN01, RN02, RN03, RN09, RN10, RN11 e RN12, 28 testes e coleção do Postman em `docs/postman/`. Usuário de desenvolvimento temporário (`UsuarioDevSeed`, `UsuarioLogado`) até o JWT. PR #4 mergeado (05/12)
 - [ ] CI no GitHub Actions e proteção da `main`: adiados por decisão do Kalebe. O card voltou ao Product Backlog na review de 05/12
 
-### S06 em andamento (começou em 05/12)
+### S06 concluída (05/12–15/12, retomada em 14/12)
 - [x] Cadastro e login com Spring Security + JWT (RF01, RF02, RF05; RN04–RN08, RN29): migration V2 (caderno e divisória "Geral"), senha em BCrypt, token HS256 de 24h com a chave em `JWT_SECRET`, 401 genérico no login, rotas protegidas, CORS restrito e Swagger com Authorize. 52 testes (com integração no `orion_test`). Testado no Swagger com o banco de dev. PR #5 mergeado (05/12)
 - [x] Isolamento por usuário (RNF03, RN01): o `UsuarioLogado` lê o usuário do token (PR #5) e o `IsolamentoIntegracaoTest` prova, no `orion_test`, que o usuário B recebe 404 ao ler, editar e apagar o atributo do usuário A, não o vê na lista e não altera nada. 53 testes (06/12)
-- [ ] API de Hábitos (RF21–RF26): Kalebe coda, com aula e revisão. Feito: migration V3, entidade `Habito`, `HabitoRepository` e `HabitoService` com adicionar, listar, buscar, editar, excluir e ativar/desativar, atributos só do usuário (RN01, RN13, RN14) (08/12). DTOs (`HabitoRequest`, `HabitoResponse`, `AtivoRequest`, `HobbyOrigemResponse`), filtro `?ativo=`, `HabitoController` com GET, POST, PUT, DELETE e PATCH `/{id}/ativo`, `@EntityGraph` nos atributos (evita N+1 e `LazyInitializationException`, open-in-view desligado) e pasta "Hábitos (S06)" na coleção do Postman, com as 14 requisições testadas na API de dev (15/12). Testes: `HabitoServiceTest` (13, RN01, RN13, RN14, RN15), `HabitoIntegracaoTest` (RN12 pelo `ON DELETE CASCADE` e RN13 no banco) e hábitos no `IsolamentoIntegracaoTest`. 70 testes passando (15/12). Falta: o PR para a `main`
+- [x] API de Hábitos (RF21–RF26): Kalebe coda, com aula e revisão. Feito: migration V3, entidade `Habito`, `HabitoRepository` e `HabitoService` com adicionar, listar, buscar, editar, excluir e ativar/desativar, atributos só do usuário (RN01, RN13, RN14) (08/12). DTOs (`HabitoRequest`, `HabitoResponse`, `AtivoRequest`, `HobbyOrigemResponse`), filtro `?ativo=`, `HabitoController` com GET, POST, PUT, DELETE e PATCH `/{id}/ativo`, `@EntityGraph` nos atributos (evita N+1 e `LazyInitializationException`, open-in-view desligado) e pasta "Hábitos (S06)" na coleção do Postman, com as 14 requisições testadas na API de dev (15/12). Testes: `HabitoServiceTest` (13, RN01, RN13, RN14, RN15), `HabitoIntegracaoTest` (RN12 pelo `ON DELETE CASCADE` e RN13 no banco) e hábitos no `IsolamentoIntegracaoTest`. 70 testes passando. PR #10 mergeado (15/12)
+
+### S07 em andamento (21/12–27/12, Natal · começou antes, em 16/12)
+- [x] API de Hobbies e hábito a partir do hobby (RF27–RF32, RF51; RN12–RN15, RN17): Kalebe fez a migration V4 (`hobby`, `hobby_atributo`, `habito.hobby_origem_id` com `ON DELETE SET NULL`), a entidade `Hobby`, o repository com `@EntityGraph`, o service e os DTOs. Com o Claude: revisão, `HobbyController`, `POST /hobbies/{id}/habitos` (`HabitoService.criarAPartirDoHobby`, cópia dos atributos, hobby desativado → 409 RN15), `hobbyOrigem` no `Habito` e no `HabitoResponse`, contagem de hábitos e hobbies no `GET /atributos/{id}` (RN12), pasta "Hobbies (S07)" no Postman. Testes: `HobbyServiceTest` (13), RN17 no `HabitoServiceTest` (+4), `HobbyIntegracaoTest` (10) e hobbies no `IsolamentoIntegracaoTest` (+2). 99 testes passando (16/12)
+- [ ] API de Perfil e preferências (RF40–RF42, RF44–RF47, RF49)
 
 ### Próximo passo
-- Abrir o PR `feat/s06-api-habitos` → `main`, mergear e fechar a S06 (review e mover o card)
-- Depois, S07 (21/12–27/12): API de Hobbies e hábito a partir do hobby (RF27–RF32, RF51) e Perfil
+- **API de Perfil e preferências** (RF40–RF42, RF44–RF47, RF49), segundo card da S07
+- Testar a pasta "Hobbies (S07)" do Postman na API de dev
 
 ---
 

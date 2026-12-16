@@ -79,7 +79,7 @@ O logout (RF03) é feito no front, apagando o token (RN07).
 | --- | --- | --- | --- |
 | GET | `/atributos` | Lista os atributos | RF17 |
 | POST | `/atributos` | Cria `{ nome, cor, metaHorasSemanais }` | RF18 |
-| GET | `/atributos/{id}` | Detalhe, com a contagem de hábitos, hobbies e blocos ligados (usada na confirmação da RN12) | RF17 |
+| GET | `/atributos/{id}` | Detalhe, com a contagem de hábitos, hobbies e blocos ligados (usada na confirmação da RN12). Hábitos e hobbies contados desde a S07; blocos ficam em 0 até a S08 | RF17 |
 | PUT | `/atributos/{id}` | Edita, inclusive a meta | RF19, RF44 |
 | DELETE | `/atributos/{id}` | Exclui e remove os vínculos (RN12). Responde 204 | RF20 |
 
@@ -115,6 +115,14 @@ Resposta de um hábito (o hobby tem o mesmo formato, sem `hobbyOrigem`). Os atri
 - Sem atributos, `atributos` vem como lista vazia (`[]`), nunca `null` (RN13).
 - `atributoIds` é obrigatório no POST e no PUT, mas pode ser vazio (`[]`). Sem o campo, responde 400.
 - Um id de atributo que não existe ou é de outro usuário responde 404 (RN01).
+
+`POST /hobbies/{id}/habitos` (S07, RN17):
+
+- Corpo `{ nome }`. Responde **201** com o hábito criado (formato de hábito, com `hobbyOrigem` preenchido) e `Location: /habitos/{id}`.
+- O hábito nasce ativo, com uma **cópia** dos atributos do hobby: editar um depois não muda o outro.
+- Hobby desativado responde **409** com `regra: "RN15"`. Nome de hábito repetido responde 409 com `regra: "RN13"`. Hobby de outro usuário responde 404 (RN01).
+- Excluir o hobby mantém os hábitos, que voltam com `hobbyOrigem: null`.
+- O nome é único dentro do tipo: um hábito e um hobby podem ter o mesmo nome (RN13).
 
 ### Blocos — S08
 

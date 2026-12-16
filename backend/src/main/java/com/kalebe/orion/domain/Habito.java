@@ -36,6 +36,14 @@ public class Habito {
     @JoinTable(name = "habito_atributo", joinColumns = @JoinColumn(name = "habito_id"), inverseJoinColumns = @JoinColumn(name = "atributo_id"))
     private Set<Atributo> atributos = new HashSet<>();
 
+    /**
+     * RN17: hobby que originou o hábito, ou null. LAZY: só carrega quando alguém pede.
+     * Excluir o hobby deixa esta coluna null (ON DELETE SET NULL na V4).
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hobby_origem_id")
+    private Hobby hobbyOrigem;
+
     public Habito(Usuario usuario, String nome) {
         this.usuario = usuario;
         this.nome = nome;
@@ -75,6 +83,14 @@ public class Habito {
 
     public Set<Atributo> getAtributos() {
         return atributos;
+    }
+
+    public Hobby getHobbyOrigem() {
+        return hobbyOrigem;
+    }
+
+    public void setHobbyOrigem(Hobby hobbyOrigem) {
+        this.hobbyOrigem = hobbyOrigem;
     }
 
     public void trocarAtributos(Set<Atributo> novos) {

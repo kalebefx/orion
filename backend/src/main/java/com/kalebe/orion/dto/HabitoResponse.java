@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.kalebe.orion.domain.Habito;
+import com.kalebe.orion.domain.Hobby;
 
 /**
  * O que a API devolve de um hábito (docs/api.md). Não expõe o usuário dono (RN01).
@@ -22,8 +23,8 @@ public record HabitoResponse(
 
     /**
      * Converte a entidade no formato da API.
-     * Precisa rodar dentro de uma transação: os atributos são carregados sob demanda (LAZY)
-     * e o open-in-view está desligado.
+     * Os atributos e o hobby de origem são LAZY e o open-in-view está desligado: o hábito
+     * precisa vir do repository com o @EntityGraph, que já traz os dois.
      */
     public static HabitoResponse de(Habito habito) {
         List<AtributoResponse> atributos = habito.getAtributos().stream()
@@ -36,6 +37,11 @@ public record HabitoResponse(
                 habito.getNome(),
                 habito.isAtivo(),
                 atributos,
-                null); // TODO S07: preencher com o hobby de origem quando a entidade Hobby existir
+                hobbyOrigem(habito.getHobbyOrigem()));
+    }
+
+    /** RN17: { id, nome } do hobby de origem, ou null se o hábito não veio de um hobby. */
+    private static HobbyOrigemResponse hobbyOrigem(Hobby hobby) {
+        return hobby == null ? null : new HobbyOrigemResponse(hobby.getId(), hobby.getNome());
     }
 }

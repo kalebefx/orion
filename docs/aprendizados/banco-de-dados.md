@@ -41,3 +41,13 @@ O banco é a **última linha de defesa**. Se um bug passar pelo service, o banco
 | `cor CHAR(7) NOT NULL` | `@JdbcTypeCode(SqlTypes.CHAR) @Column(nullable = false, length = 7) String cor` |
 | `meta_horas_semanais NUMERIC(4,1)` | `@Column(precision = 4, scale = 1) BigDecimal metaHorasSemanais` |
 | `usuario_id BIGINT REFERENCES usuario (id)` | `@ManyToOne @JoinColumn(name = "usuario_id") Usuario usuario` |
+
+## CASCADE × SET NULL (S07, hobbies)
+
+| Na chave estrangeira | Apagou o "pai", o que acontece com o "filho" | No Orion |
+|---|---|---|
+| `ON DELETE CASCADE` | o filho é apagado junto | apagou o atributo → some só a linha de `hobby_atributo` (RN12) |
+| `ON DELETE SET NULL` | o filho fica, e a coluna vira `null` | apagou o hobby → o hábito fica, com `hobby_origem_id = null` (RN17) |
+
+## Migration já aplicada não se mexe
+O Flyway guarda o nome e um checksum de cada migration que já rodou (tabela `flyway_schema_history`). Se você renomear ou editar uma migration já aplicada (como a `V4__crie_hobby.sql`, que já rodou no `orion_test`), o Flyway acusa diferença e a aplicação não sobe. Errou numa migration aplicada? Crie a próxima (`V5__...`) corrigindo.
