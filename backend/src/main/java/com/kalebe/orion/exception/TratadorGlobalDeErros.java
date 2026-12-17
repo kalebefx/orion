@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
 /**
@@ -69,6 +70,18 @@ public class TratadorGlobalDeErros {
 				.sorted()
 				.collect(Collectors.joining(" "));
 		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalhe);
+		problema.setTitle("Dados inválidos");
+		return problema;
+	}
+
+	/**
+	 * Corpo que nem chega a virar o DTO: JSON mal formado ou valor fora do enum
+	 * (ex.: "aparencia": "AZUL"). É erro de quem chamou, então responde 400, e não 500.
+	 */
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	ProblemDetail tratarCorpoIlegivel(HttpMessageNotReadableException e) {
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+				"O corpo da requisição é inválido. Confira o formato e os valores dos campos.");
 		problema.setTitle("Dados inválidos");
 		return problema;
 	}
