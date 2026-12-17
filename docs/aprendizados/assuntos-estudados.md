@@ -77,3 +77,9 @@ Linha do tempo do que já foi estudado. Cada assunto aponta para o arquivo onde 
 | `save` só no novo | Objeto vindo do banco é salvo pelo dirty checking | [spring-boot.md](spring-boot.md#transactional) |
 | `boolean` × `Boolean` | Primitivo: só true/false. Objeto: aceita `null` = "sem filtro" | [java-basico.md](java-basico.md#tipos-primitivos-e-classes) |
 | Ler erro do compilador | `[linha,coluna]`, `symbol` e `location`. Use `clean compile` para ter certeza | [ferramentas.md](ferramentas.md) |
+
+## S07 · 17/12/2026 — API de Perfil
+
+| Assunto | Em uma linha | Onde |
+|---|---|---|
+| enum | Tipo com lista fechada de valores. No banco, `@Enumerated(EnumType.STRING)` | [java-basico.md](java-basico.md#enum) |
