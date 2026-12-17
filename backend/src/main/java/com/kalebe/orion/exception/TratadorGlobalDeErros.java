@@ -64,7 +64,6 @@ public class TratadorGlobalDeErros {
 	 */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	ProblemDetail tratarDadosInvalidos(MethodArgumentNotValidException e) {
-		// Junta as mensagens das anotações do DTO (ex.: "O nome é obrigatório.") para o front mostrar.
 		String detalhe = e.getBindingResult().getAllErrors().stream()
 				.map(erro -> erro.getDefaultMessage())
 				.sorted()
@@ -76,7 +75,8 @@ public class TratadorGlobalDeErros {
 
 	/**
 	 * Corpo que nem chega a virar o DTO: JSON mal formado ou valor fora do enum
-	 * (ex.: "aparencia": "AZUL"). É erro de quem chamou, então responde 400, e não 500.
+	 * (ex.: "aparencia": "AZUL"). É erro de quem chamou, então responde 400, e não
+	 * 500.
 	 */
 	@ExceptionHandler(HttpMessageNotReadableException.class)
 	ProblemDetail tratarCorpoIlegivel(HttpMessageNotReadableException e) {
@@ -86,6 +86,22 @@ public class TratadorGlobalDeErros {
 		return problema;
 	}
 
+	/**
+	 * Dado inválido que só o service consegue conferir (ex.: fuso inexistente):
+	 * responde 400.
+	 */
+	@ExceptionHandler(DadosInvalidosException.class)
+	ProblemDetail tratarDadoInvalidoNoService(DadosInvalidosException e) {
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+		problema.setTitle("Dados inválidos");
+		return problema;
+	}
+
+	/**
+	 * Qualquer erro não previsto: responde 500 sem expor detalhes e registra no
+	 * log.
+	 * Fica por último: os handlers específicos acima têm prioridade.
+	 */
 	@ExceptionHandler(Exception.class)
 	ProblemDetail tratarErroInesperado(Exception e) {
 		log.error("Erro inesperado", e);
