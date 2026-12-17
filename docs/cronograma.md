@@ -101,7 +101,7 @@ Atrasou: a API de Hábitos venceu em 07/12. Retomada em 14/12 (início das féri
 ### S07 — 21/12 → 27/12 · Hobby e Perfil · Natal (semana reduzida)
 
 - CRUD de Hobby com ativar e desativar, e criar hábito a partir do hobby (RF27–RF32, RF51) ✔️ (16/12, adiantado)
-- Perfil: dados pessoais e preferências (RF40–RF42, RF44–RF47, RF49)
+- Perfil: dados pessoais e preferências (RF40–RF42, RF44–RF47, RF49) ✔️ (17/12, adiantado)
 
 ### S08 — 28/12 → 03/01 · Blocos · Ano Novo (semana reduzida)
 
