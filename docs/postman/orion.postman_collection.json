@@ -36,6 +36,10 @@
     {
       "key": "hobbyNome",
       "value": ""
+    },
+    {
+      "key": "outroEmail",
+      "value": ""
     }
   ],
   "item": [
@@ -799,6 +803,154 @@
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/hobbies/{{hobbyId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Perfil (S07)",
+      "item": [
+        {
+          "name": "Preparar: cadastra outra conta para o teste da RN34 → 201",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/cadastro",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Outra conta\",\n  \"email\": \"outra-{{$timestamp}}@orion.dev\",\n  \"senha\": \"senha1234\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guarda o e-mail da outra conta. Não mexe no token: o perfil testado continua sendo o seu.",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('outroEmail', pm.response.json().email);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver perfil (RF41) → 200",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/perfil"
+          }
+        },
+        {
+          "name": "Atualizar perfil, mantendo o próprio e-mail (RF42, RF45–RF49, RN34) → 200",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/perfil",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Kalebe\",\n  \"email\": \"{{email}}\",\n  \"inicioSemana\": \"DOMINGO\",\n  \"aparencia\": \"ESCURO\",\n  \"fusoHorario\": \"America/Manaus\",\n  \"lembretesAtivos\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "E-mail de outra conta (RN34) → 409",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/perfil",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Kalebe\",\n  \"email\": \"{{outroEmail}}\",\n  \"inicioSemana\": \"SEGUNDA\",\n  \"aparencia\": \"CLARO\",\n  \"fusoHorario\": \"America/Sao_Paulo\",\n  \"lembretesAtivos\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Fuso inexistente → 400",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/perfil",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Kalebe\",\n  \"email\": \"{{email}}\",\n  \"inicioSemana\": \"SEGUNDA\",\n  \"aparencia\": \"CLARO\",\n  \"fusoHorario\": \"Marte/Base\",\n  \"lembretesAtivos\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Aparência fora do enum → 400",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/perfil",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Kalebe\",\n  \"email\": \"{{email}}\",\n  \"inicioSemana\": \"SEGUNDA\",\n  \"aparencia\": \"AZUL\",\n  \"fusoHorario\": \"America/Sao_Paulo\",\n  \"lembretesAtivos\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Campo faltando: o PUT é completo → 400",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/perfil",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Kalebe\",\n  \"email\": \"{{email}}\",\n  \"inicioSemana\": \"SEGUNDA\",\n  \"aparencia\": \"CLARO\",\n  \"fusoHorario\": \"America/Sao_Paulo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Voltar ao perfil padrão (RN33) → 200",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/perfil",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Kalebe\",\n  \"email\": \"{{email}}\",\n  \"inicioSemana\": \"SEGUNDA\",\n  \"aparencia\": \"CLARO\",\n  \"fusoHorario\": \"America/Sao_Paulo\",\n  \"lembretesAtivos\": false\n}"
+            }
           }
         }
       ]

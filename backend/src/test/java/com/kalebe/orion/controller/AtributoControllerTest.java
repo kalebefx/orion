@@ -121,6 +121,17 @@ class AtributoControllerTest {
     }
 
     @Test
+    void deveResponder400QuandoOJsonForMalFormado() throws Exception {
+        mockMvc.perform(post("/atributos").with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        { "nome": "Saúde",
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Dados inválidos"));
+    }
+
+    @Test
     void deveResponder409ComARegraQuandoONomeForDuplicado_RN03() throws Exception {
         when(atributoService.adicionarAtributo(eq(usuario), eq("Saúde"), any(), any()))
                 .thenThrow(new RegraNegocioException("RN03", "Já existe um atributo chamado 'Saúde'."));

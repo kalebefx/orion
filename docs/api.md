@@ -73,6 +73,27 @@ O logout (RF03) é feito no front, apagando o token (RN07).
 | GET | `/perfil` | Dados e preferências do usuário logado | RF41 |
 | PUT | `/perfil` | Atualiza nome, e-mail e preferências | RF42, RF45–RF49 |
 
+```json
+// resposta do GET e do PUT; o PUT recebe os mesmos campos, menos o id
+{
+  "id": 1,
+  "nome": "Kalebe",
+  "email": "kalebe@orion.dev",
+  "inicioSemana": "SEGUNDA",
+  "aparencia": "CLARO",
+  "fusoHorario": "America/Sao_Paulo",
+  "lembretesAtivos": false
+}
+```
+
+- O PUT é completo: todos os campos são obrigatórios (decidido em 17/12).
+- `nome` segue a regra do cadastro: 2 a 80 caracteres (RN04).
+- `inicioSemana` vai de `SEGUNDA` a `DOMINGO`, e `aparencia` é `CLARO` ou `ESCURO`. Valor fora disso → `400`.
+- `fusoHorario` precisa ser um fuso IANA válido (ex.: `America/Sao_Paulo`). Fuso inexistente → `400` (decidido em 17/12).
+- E-mail já usado por outra conta → `409` (RN34). Trocar o e-mail não invalida o token, porque o token guarda o id do usuário.
+- O back só guarda as preferências. Quem aplica o início da semana na grade, a aparência e o fuso é o front, logo depois de salvar (RN35, RN36). Trocar o início da semana não altera nenhum bloco.
+- A foto (RF43) fica fora da v1.0.0.
+
 ### Atributos — S05
 
 | Método | Rota | Descrição | RF |

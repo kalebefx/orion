@@ -148,3 +148,27 @@ O Java gera sozinho: o construtor com todos os campos, os "getters", o `equals`,
 
 Pode ter métodos `static`, como o `AtributoResponse.de(atributo)`.
 **Entidade não pode ser record**, porque o JPA precisa do construtor vazio e de alterar os campos.
+
+## enum
+*S07 · 17/12/2026*
+
+Tipo com uma **lista fechada de valores**. Só existem os valores escritos ali, e nenhum outro.
+
+```java
+public enum Aparencia {
+    CLARO,
+    ESCURO
+}
+```
+
+- Cada valor (`CLARO`, `ESCURO`) **não é uma String**. É um objeto do próprio tipo `Aparencia`. O Java o torna `public static final` sozinho, por isso não se escreve tipo nem modificador.
+- Usa-se pelo nome do tipo: `Aparencia.CLARO`.
+- `Aparencia.CLARO.name()` devolve o texto `"CLARO"`. `Aparencia.valueOf("CLARO")` faz o caminho inverso.
+- Um arquivo por enum, com o mesmo nome dele (`Aparencia.java`), como as classes.
+- Nomes em MAIÚSCULAS e **sem acento** (`TERCA`, `SABADO`), porque o texto vai para o banco e para o JSON.
+
+**Por que não usar String?** Uma String aceita `"claro"`, `"Clara"` ou `"banana"`. O enum só aceita os valores da lista. Valor errado no código **não compila**, e valor errado no JSON vira **400** sozinho.
+
+**No banco:** use `@Enumerated(EnumType.STRING)` no campo da entidade. Sem isso, o JPA grava a **posição** (CLARO = 0, ESCURO = 1). Se alguém mudar a ordem do enum, os dados antigos passam a significar outra coisa.
+
+No Orion: `DiaSemana` (SEGUNDA a DOMINGO, em `Usuario.inicioSemana`) e `Aparencia` (CLARO, ESCURO).
